@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5be2efb7f45b74c8babf31ff471fbe, type: 3}
+  m_Name: EnvironAudio
+  m_EditorClassIdentifier: 
+  groupName: EnvironAudio
+  entries:
+  - guid: f90a3509504689e45a1f1cc4178debee
+    address: Assets/TestRes/Audio/EnvironAudio/GameOverDefeat.mp3
+    labels: []
+  - guid: 2dd02d3062e48ce4e8beb3c1632097c4
+    address: Assets/TestRes/Audio/EnvironAudio/GameOverVictory.mp3
+    labels: []
+  - guid: 194144ae01078ce418ef688891d3865b
+    address: Assets/TestRes/Audio/EnvironAudio/mus_fb_login_lp.mp3
+    labels: []
+  - guid: 66c1cf2e7fa2e06408bcbb0d77aa5aa8
+    address: Assets/TestRes/Audio/EnvironAudio/mus_fb_PVP001_lp_seniorbattlefield.mp3
+    labels: []
+  - guid: 360edb9e1d2866340b0506cdae4a074c
+    address: Assets/TestRes/Audio/EnvironAudio/mus_fb_PVP002_lp_intermediatebattlefield.mp3
+    labels: []
+  - guid: b83e653ff31a5684d93cd8dad02bab36
+    address: Assets/TestRes/Audio/EnvironAudio/mus_fb_PVP004_lp_primarybattlefield.mp3
+    labels: []
+  bundleMode: 0
+  bundleNaming: 1
+  contentSource: 1
+  includeInBuild: 0
+  staticContent: 0
+  bundleNamePrefix: 
+  groupColor: {r: 0.40784314, g: 0.4627451, b: 0.8784314, a: 1}

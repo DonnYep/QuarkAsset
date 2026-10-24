@@ -1,0 +1,895 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 8
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1cc7d1d238e40f44dab5b3c9c9efad39, type: 3}
+  m_Name: NewQuarkAssetDataset
+  m_EditorClassIdentifier: 
+  quarkBundleInfoList:
+  - bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+    bundlePath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8"
+    bundleKey: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+    bundleSize: 163392830
+    bundleFormatBytes: 155.8 MB
+    objectInfoList:
+    - objectName: IMG_1075
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_1075.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 12784244
+      objectFormatBytes: 12.2 MB
+      objectValid: 1
+    - objectName: IMG_3100(000)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_3100(000).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 13384874
+      objectFormatBytes: 12.8 MB
+      objectValid: 1
+    - objectName: IMG_3100(001)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_3100(001).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 13178288
+      objectFormatBytes: 12.6 MB
+      objectValid: 1
+    - objectName: IMG_3100(002)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_3100(002).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 13193775
+      objectFormatBytes: 12.6 MB
+      objectValid: 1
+    - objectName: IMG_4369
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_4369.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 16737932
+      objectFormatBytes: 16.0 MB
+      objectValid: 1
+    - objectName: IMG_4488
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_4488.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 28380267
+      objectFormatBytes: 27.1 MB
+      objectValid: 1
+    - objectName: IMG_4515(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_4515(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 10147688
+      objectFormatBytes: 9.7 MB
+      objectValid: 1
+    - objectName: IMG_4521
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_4521.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 16869340
+      objectFormatBytes: 16.1 MB
+      objectValid: 1
+    - objectName: IMG_6235
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_6235.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 13867341
+      objectFormatBytes: 13.2 MB
+      objectValid: 1
+    - objectName: IMG_6389
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u624B\u673A\u58C1\u7EB8/IMG_6389.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u624B\u673A\u58C1\u7EB8"
+      objectSize: 24849081
+      objectFormatBytes: 23.7 MB
+      objectValid: 1
+    dependentBundleKeyList: []
+    split: 0
+    extract: 0
+  - bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+    bundlePath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+      \u4F7F\u5F92\u7279\u8F91"
+    bundleKey: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+    bundleSize: 20723487
+    bundleFormatBytes: 19.8 MB
+    objectInfoList:
+    - objectName: IMG_1075
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_1075.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1898556
+      objectFormatBytes: 1.8 MB
+      objectValid: 1
+    - objectName: IMG_1761
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_1761.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1915088
+      objectFormatBytes: 1.8 MB
+      objectValid: 1
+    - objectName: IMG_1923(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_1923(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1271913
+      objectFormatBytes: 1.2 MB
+      objectValid: 1
+    - objectName: IMG_2011(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_2011(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 2045163
+      objectFormatBytes: 2.0 MB
+      objectValid: 1
+    - objectName: IMG_3195(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_3195(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1237879
+      objectFormatBytes: 1.2 MB
+      objectValid: 1
+    - objectName: IMG_3236
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_3236.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 2573897
+      objectFormatBytes: 2.5 MB
+      objectValid: 1
+    - objectName: "IMG_3239\uFF08\u6D77\u62A5\uFF09"
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_3239\uFF08\u6D77\u62A5\uFF09.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 884496
+      objectFormatBytes: 0.8 MB
+      objectValid: 1
+    - objectName: IMG_3464
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_3464.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1731732
+      objectFormatBytes: 1.7 MB
+      objectValid: 1
+    - objectName: IMG_3512(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_3512(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 1593929
+      objectFormatBytes: 1.5 MB
+      objectValid: 1
+    - objectName: IMG_4488(3)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_4488(3).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 2911630
+      objectFormatBytes: 2.8 MB
+      objectValid: 1
+    - objectName: IMG_60618
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u6D77\u62A5\u6A21\u4EFF
+        \u4F7F\u5F92\u7279\u8F91/IMG_60618.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u6D77\u62A5\u6A21\u4EFF_\u4F7F\u5F92\u7279\u8F91"
+      objectSize: 2659204
+      objectFormatBytes: 2.5 MB
+      objectValid: 1
+    dependentBundleKeyList: []
+    split: 0
+    extract: 0
+  - bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+    bundlePath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K"
+    bundleKey: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+    bundleSize: 658459693
+    bundleFormatBytes: 0.61 GB
+    objectInfoList:
+    - objectName: IMG_0906
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_0906.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6792386
+      objectFormatBytes: 6.5 MB
+      objectValid: 1
+    - objectName: IMG_1064
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1064.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7222341
+      objectFormatBytes: 6.9 MB
+      objectValid: 1
+    - objectName: IMG_1067
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1067.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7686047
+      objectFormatBytes: 7.3 MB
+      objectValid: 1
+    - objectName: IMG_1071
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1071.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7816397
+      objectFormatBytes: 7.5 MB
+      objectValid: 1
+    - objectName: IMG_1072
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1072.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8680957
+      objectFormatBytes: 8.3 MB
+      objectValid: 1
+    - objectName: "IMG_1075\uFF081\uFF09"
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1075\uFF081\uFF09.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6005799
+      objectFormatBytes: 5.7 MB
+      objectValid: 1
+    - objectName: IMG_1086
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1086.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5695113
+      objectFormatBytes: 5.4 MB
+      objectValid: 1
+    - objectName: IMG_1088
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1088.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5624520
+      objectFormatBytes: 5.4 MB
+      objectValid: 1
+    - objectName: IMG_1094
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1094.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5357369
+      objectFormatBytes: 5.1 MB
+      objectValid: 1
+    - objectName: IMG_1101
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1101.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10094274
+      objectFormatBytes: 9.6 MB
+      objectValid: 1
+    - objectName: IMG_1106
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1106.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9547118
+      objectFormatBytes: 9.1 MB
+      objectValid: 1
+    - objectName: IMG_1108
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1108.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7805883
+      objectFormatBytes: 7.4 MB
+      objectValid: 1
+    - objectName: IMG_1112
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1112.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10206858
+      objectFormatBytes: 9.7 MB
+      objectValid: 1
+    - objectName: IMG_1786
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_1786.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5036383
+      objectFormatBytes: 4.8 MB
+      objectValid: 1
+    - objectName: IMG_3173
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3173.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5584093
+      objectFormatBytes: 5.3 MB
+      objectValid: 1
+    - objectName: IMG_3182
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3182.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 3598350
+      objectFormatBytes: 3.4 MB
+      objectValid: 1
+    - objectName: IMG_3188
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3188.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7469584
+      objectFormatBytes: 7.1 MB
+      objectValid: 1
+    - objectName: IMG_3191
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3191.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 3566875
+      objectFormatBytes: 3.4 MB
+      objectValid: 1
+    - objectName: IMG_3195
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3195.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 4072159
+      objectFormatBytes: 3.9 MB
+      objectValid: 1
+    - objectName: IMG_3206
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3206.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 12068026
+      objectFormatBytes: 11.5 MB
+      objectValid: 1
+    - objectName: IMG_3286
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3286.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 3470828
+      objectFormatBytes: 3.3 MB
+      objectValid: 1
+    - objectName: IMG_3290
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3290.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5497540
+      objectFormatBytes: 5.2 MB
+      objectValid: 1
+    - objectName: IMG_3426
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3426.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7112707
+      objectFormatBytes: 6.8 MB
+      objectValid: 1
+    - objectName: IMG_3447
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3447.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8324780
+      objectFormatBytes: 7.9 MB
+      objectValid: 1
+    - objectName: IMG_3508
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3508.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5450865
+      objectFormatBytes: 5.2 MB
+      objectValid: 1
+    - objectName: IMG_3512
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3512.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5281757
+      objectFormatBytes: 5.0 MB
+      objectValid: 1
+    - objectName: IMG_3658
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_3658.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9606817
+      objectFormatBytes: 9.2 MB
+      objectValid: 1
+    - objectName: IMG_4366
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4366.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8660407
+      objectFormatBytes: 8.3 MB
+      objectValid: 1
+    - objectName: IMG_4389
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4389.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 13101113
+      objectFormatBytes: 12.5 MB
+      objectValid: 1
+    - objectName: IMG_4391
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4391.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9932596
+      objectFormatBytes: 9.5 MB
+      objectValid: 1
+    - objectName: "IMG_4424\u526F\u672C"
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4424\u526F\u672C.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10654162
+      objectFormatBytes: 10.2 MB
+      objectValid: 1
+    - objectName: IMG_4459
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4459.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 12327046
+      objectFormatBytes: 11.8 MB
+      objectValid: 1
+    - objectName: IMG_4479
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4479.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11775757
+      objectFormatBytes: 11.2 MB
+      objectValid: 1
+    - objectName: IMG_4496
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4496.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11984322
+      objectFormatBytes: 11.4 MB
+      objectValid: 1
+    - objectName: IMG_4515
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4515.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10910380
+      objectFormatBytes: 10.4 MB
+      objectValid: 1
+    - objectName: IMG_4537
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4537.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11179849
+      objectFormatBytes: 10.7 MB
+      objectValid: 1
+    - objectName: IMG_4540
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4540.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11672016
+      objectFormatBytes: 11.1 MB
+      objectValid: 1
+    - objectName: IMG_4545
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4545.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10984099
+      objectFormatBytes: 10.5 MB
+      objectValid: 1
+    - objectName: IMG_4546
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4546.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11524857
+      objectFormatBytes: 11.0 MB
+      objectValid: 1
+    - objectName: IMG_4547
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4547.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9535176
+      objectFormatBytes: 9.1 MB
+      objectValid: 1
+    - objectName: IMG_4551
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_4551.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10284182
+      objectFormatBytes: 9.8 MB
+      objectValid: 1
+    - objectName: IMG_5541
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5541.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8512011
+      objectFormatBytes: 8.1 MB
+      objectValid: 1
+    - objectName: IMG_5587
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5587.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8028881
+      objectFormatBytes: 7.7 MB
+      objectValid: 1
+    - objectName: IMG_5599
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5599.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8581939
+      objectFormatBytes: 8.2 MB
+      objectValid: 1
+    - objectName: "IMG_5622\u526F\u672C1"
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5622\u526F\u672C1.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6033954
+      objectFormatBytes: 5.8 MB
+      objectValid: 1
+    - objectName: IMG_5682
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5682.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7413224
+      objectFormatBytes: 7.1 MB
+      objectValid: 1
+    - objectName: IMG_5708
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5708.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8873960
+      objectFormatBytes: 8.5 MB
+      objectValid: 1
+    - objectName: IMG_5713
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5713.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6339737
+      objectFormatBytes: 6.0 MB
+      objectValid: 1
+    - objectName: "IMG_5770\u526F\u672C"
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5770\u526F\u672C.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8083938
+      objectFormatBytes: 7.7 MB
+      objectValid: 1
+    - objectName: IMG_5974
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_5974.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8345717
+      objectFormatBytes: 8.0 MB
+      objectValid: 1
+    - objectName: IMG_6008
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6008.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8500769
+      objectFormatBytes: 8.1 MB
+      objectValid: 1
+    - objectName: IMG_6034
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6034.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10595541
+      objectFormatBytes: 10.1 MB
+      objectValid: 1
+    - objectName: IMG_6043
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6043.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10461363
+      objectFormatBytes: 10.0 MB
+      objectValid: 1
+    - objectName: IMG_6055
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6055.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10898281
+      objectFormatBytes: 10.4 MB
+      objectValid: 1
+    - objectName: IMG_6068
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6068.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10912162
+      objectFormatBytes: 10.4 MB
+      objectValid: 1
+    - objectName: IMG_6116(1)
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6116(1).jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11018385
+      objectFormatBytes: 10.5 MB
+      objectValid: 1
+    - objectName: IMG_6233
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6233.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6529848
+      objectFormatBytes: 6.2 MB
+      objectValid: 1
+    - objectName: IMG_6264
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6264.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7826284
+      objectFormatBytes: 7.5 MB
+      objectValid: 1
+    - objectName: IMG_6279
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6279.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 5422681
+      objectFormatBytes: 5.2 MB
+      objectValid: 1
+    - objectName: IMG_6414
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6414.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11774673
+      objectFormatBytes: 11.2 MB
+      objectValid: 1
+    - objectName: IMG_6449
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6449.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11109580
+      objectFormatBytes: 10.6 MB
+      objectValid: 1
+    - objectName: IMG_6464
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6464.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11598548
+      objectFormatBytes: 11.1 MB
+      objectValid: 1
+    - objectName: IMG_6469
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6469.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11533921
+      objectFormatBytes: 11.0 MB
+      objectValid: 1
+    - objectName: IMG_6536
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6536.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 8845484
+      objectFormatBytes: 8.4 MB
+      objectValid: 1
+    - objectName: IMG_6557
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6557.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6289077
+      objectFormatBytes: 6.0 MB
+      objectValid: 1
+    - objectName: IMG_6626
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6626.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 10551143
+      objectFormatBytes: 10.1 MB
+      objectValid: 1
+    - objectName: IMG_6630
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6630.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 4161289
+      objectFormatBytes: 4.0 MB
+      objectValid: 1
+    - objectName: IMG_6642
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6642.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11479691
+      objectFormatBytes: 10.9 MB
+      objectValid: 1
+    - objectName: IMG_6691
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6691.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7810773
+      objectFormatBytes: 7.4 MB
+      objectValid: 1
+    - objectName: IMG_6693
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6693.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11026794
+      objectFormatBytes: 10.5 MB
+      objectValid: 1
+    - objectName: IMG_6773
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6773.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9217622
+      objectFormatBytes: 8.8 MB
+      objectValid: 1
+    - objectName: IMG_6777
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6777.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9677282
+      objectFormatBytes: 9.2 MB
+      objectValid: 1
+    - objectName: IMG_6787
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6787.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 9194743
+      objectFormatBytes: 8.8 MB
+      objectValid: 1
+    - objectName: IMG_6851
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_6851.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 11433756
+      objectFormatBytes: 10.9 MB
+      objectValid: 1
+    - objectName: IMG_8852
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_8852.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7421303
+      objectFormatBytes: 7.1 MB
+      objectValid: 1
+    - objectName: IMG_8861
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_8861.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 7626599
+      objectFormatBytes: 7.3 MB
+      objectValid: 1
+    - objectName: IMG_8869
+      objectExtension: .jpg
+      objectPath: "Assets/Test/\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84K/\u7535\u81114K/IMG_8869.jpg"
+      objectType: UnityEngine.Texture2D
+      bundleName: "assets_test_\u5EB5\u91CE\u79C0\u660E\u98CE\u683C\u58C1\u7EB84k_\u7535\u81114k"
+      objectSize: 6126952
+      objectFormatBytes: 5.8 MB
+      objectValid: 1
+    dependentBundleKeyList: []
+    split: 0
+    extract: 0
+  quarkAssetExts:
+  - .3ds
+  - .bmp
+  - .blend
+  - .eps
+  - .exif
+  - .gif
+  - .icns
+  - .ico
+  - .jpeg
+  - .jpg
+  - .ma
+  - .max
+  - .mb
+  - .pcx
+  - .png
+  - .psd
+  - .svg
+  - .controller
+  - .wav
+  - .txt
+  - .prefab
+  - .xml
+  - .shadervariants
+  - .shader
+  - .anim
+  - .unity
+  - .mat
+  - .mask
+  - .overrideController
+  - .tif
+  - .spriteatlas
+  - .mp3
+  - .ogg
+  - .aiff
+  - .tga
+  - .dds
+  - .bytes
+  - .json
+  - .asset
+  - .mp4
+  - .xls
+  - .xlsx
+  - .docx
+  - .doc
+  - .mov
+  - .renderTexture
+  - .csv
+  - .fbx
+  - .mixer
+  - .flare
+  - .playable
+  - .physicMaterial
+  - .signal
+  - .guiskin
+  - .otf
+  - .ttf

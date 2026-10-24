@@ -1,0 +1,224 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5be2efb7f45b74c8babf31ff471fbe, type: 3}
+  m_Name: HeroSelect
+  m_EditorClassIdentifier: 
+  groupName: HeroSelect
+  entries:
+  - guid: 6aaf31f292bd1d84ea49308afee2add9
+    address: Assets/TestRes/Audio/HeroSelect/Aige_5_line_01.mp3
+    labels: []
+  - guid: 402931f28a3120e43b9fca367e6e1680
+    address: Assets/TestRes/Audio/HeroSelect/Aige_5_line_02.mp3
+    labels: []
+  - guid: 828745d29560c1541876497b3d88b1ba
+    address: Assets/TestRes/Audio/HeroSelect/Beinuyideyuanren_line_01.mp3
+    labels: []
+  - guid: 388d072cd10a4644b9936b93a3934bf4
+    address: Assets/TestRes/Audio/HeroSelect/Beinuyideyuanren_line_02.mp3
+    labels: []
+  - guid: 894f7b4e388787340bd482779381a07e
+    address: Assets/TestRes/Audio/HeroSelect/Bianfu_5_line_01.mp3
+    labels: []
+  - guid: f8504cc191efbd3419cc6d2a2fe86de1
+    address: Assets/TestRes/Audio/HeroSelect/Bianfu_5_line_02.mp3
+    labels: []
+  - guid: a39d99d48de996b4fba88962eda6eefb
+    address: Assets/TestRes/Audio/HeroSelect/Dianmanren_5_line_01.mp3
+    labels: []
+  - guid: 1dc7368c94d74084a85c118f9ecc5081
+    address: Assets/TestRes/Audio/HeroSelect/Dianmanren_5_line_02.mp3
+    labels: []
+  - guid: 63114eb047bbb5347a7b3ce91a165cfc
+    address: Assets/TestRes/Audio/HeroSelect/Dongfashi_5_line_01.mp3
+    labels: []
+  - guid: e7c088087f3169041a4fae04b269aaba
+    address: Assets/TestRes/Audio/HeroSelect/Dongfashi_5_line_02.mp3
+    labels: []
+  - guid: 1c14507ba557ea4459c760df470d9f8f
+    address: Assets/TestRes/Audio/HeroSelect/Emo_line_01.mp3
+    labels: []
+  - guid: 02fa28efe6950ec46a78f41174106d0a
+    address: Assets/TestRes/Audio/HeroSelect/Emo_line_02.mp3
+    labels: []
+  - guid: 1a618de565ea2d64a98ea229cfb6a781
+    address: Assets/TestRes/Audio/HeroSelect/Feilong_5_line_01.mp3
+    labels: []
+  - guid: bfe32646f06a3c348828b240f80d0456
+    address: Assets/TestRes/Audio/HeroSelect/Feilong_5_line_02.mp3
+    labels: []
+  - guid: 779f38099edd17343bc836197b3966da
+    address: Assets/TestRes/Audio/HeroSelect/Fengbaonv_5_line_01.mp3
+    labels: []
+  - guid: db59a706d14172548b0902d93e16618d
+    address: Assets/TestRes/Audio/HeroSelect/Fengbaonv_5_line_02.mp3
+    labels: []
+  - guid: bf1e54cb895f1a145a0c1734e04fefa2
+    address: Assets/TestRes/Audio/HeroSelect/Fushilong_5_line_01.mp3
+    labels: []
+  - guid: b4b046c4074253f4d92e03cd235f4fc1
+    address: Assets/TestRes/Audio/HeroSelect/Fushilong_5_line_02.mp3
+    labels: []
+  - guid: 5ee2b6a50dbe0a14399ee5290e6dc944
+    address: Assets/TestRes/Audio/HeroSelect/Haiqishi_5_line_01.mp3
+    labels: []
+  - guid: 1d29e23227942024299d8b4cb5a8bb25
+    address: Assets/TestRes/Audio/HeroSelect/Haiqishi_5_line_02.mp3
+    labels: []
+  - guid: e614dd0f069023c4a837bb33b30d5c36
+    address: Assets/TestRes/Audio/HeroSelect/Hanhuizhiyu_5_line_01.mp3
+    labels: []
+  - guid: e6af10f32c32b9e41a47175c95c52f1f
+    address: Assets/TestRes/Audio/HeroSelect/Hanhuizhiyu_5_line_02.mp3
+    labels: []
+  - guid: 0ef0118c2ed4b3f4db4b1ed6745cbace
+    address: Assets/TestRes/Audio/HeroSelect/Heimolv_5_line_01.mp3
+    labels: []
+  - guid: 30dc557a71386a94bb4d2b78fecbc265
+    address: Assets/TestRes/Audio/HeroSelect/Heimolv_5_line_02.mp3
+    labels: []
+  - guid: 3a144d3ff49fb984f89cf434c52b3531
+    address: Assets/TestRes/Audio/HeroSelect/Huobayuanren_5_line_01.mp3
+    labels: []
+  - guid: 89a885555e6ecfd479db24dd67284154
+    address: Assets/TestRes/Audio/HeroSelect/Huobayuanren_5_line_02.mp3
+    labels: []
+  - guid: 126b133db384cca489b79f543589b680
+    address: Assets/TestRes/Audio/HeroSelect/Jiachong_5_line_01.mp3
+    labels: []
+  - guid: 239536f5ca26d89419cf6d3ad1b8c319
+    address: Assets/TestRes/Audio/HeroSelect/Jiachong_5_line_02.mp3
+    labels: []
+  - guid: af6de429de2e976449a384ce9b0ffb88
+    address: Assets/TestRes/Audio/HeroSelect/Jialong_line_01.mp3
+    labels: []
+  - guid: aae769cb17583244eaf8501d98f8b9f9
+    address: Assets/TestRes/Audio/HeroSelect/Jialong_line_02.mp3
+    labels: []
+  - guid: 5e201e70c9f700941aeeb1cb4a8ad34b
+    address: Assets/TestRes/Audio/HeroSelect/Jianjiaolong_5_line_01.mp3
+    labels: []
+  - guid: be7c4f0296c2d734aaef7eeff36720f9
+    address: Assets/TestRes/Audio/HeroSelect/Jianjiaolong_5_line_02.mp3
+    labels: []
+  - guid: db9f00cb3184c0f4a868ad08016771a3
+    address: Assets/TestRes/Audio/HeroSelect/Jinglingnan_5_line_01.mp3
+    labels: []
+  - guid: 59a1021cf5ea22d42a8e2928a4992e78
+    address: Assets/TestRes/Audio/HeroSelect/Jinglingnan_5_line_02.mp3
+    labels: []
+  - guid: 8d8ffd3e5fa4f4746a4a0b5dd6171127
+    address: Assets/TestRes/Audio/HeroSelect/Jinglingnv_5_line_01.mp3
+    labels: []
+  - guid: e5a4e274779c9d44fae9e453f82b747a
+    address: Assets/TestRes/Audio/HeroSelect/Jinglingnv_5_line_02.mp3
+    labels: []
+  - guid: 1e40716393af911478c037c3195e89c8
+    address: Assets/TestRes/Audio/HeroSelect/Kulouqishi_line_01.mp3
+    labels: []
+  - guid: 606ea56ed11efe34b9d67562e6b0f4b8
+    address: Assets/TestRes/Audio/HeroSelect/Kulouqishi_line_02.mp3
+    labels: []
+  - guid: 23e04092cc8ea0b48a4e38682af9ecaf
+    address: Assets/TestRes/Audio/HeroSelect/Nvyao_5_line_01.mp3
+    labels: []
+  - guid: 2bd898cd89f81134f91108805cfd352a
+    address: Assets/TestRes/Audio/HeroSelect/Nvyao_5_line_02.mp3
+    labels: []
+  - guid: f2ce479461d11f841927f53d84e1d143
+    address: Assets/TestRes/Audio/HeroSelect/Renma_5_line_01.mp3
+    labels: []
+  - guid: 39dbebfa77c226947a63efd07e29361f
+    address: Assets/TestRes/Audio/HeroSelect/Renma_5_line_02.mp3
+    labels: []
+  - guid: bacf0d791fbfd4d4fbd5e92839d6d5a3
+    address: Assets/TestRes/Audio/HeroSelect/Shifu_5_line_01.mp3
+    labels: []
+  - guid: 30b6868a99a9fb14f9a15ff3ee9b2c84
+    address: Assets/TestRes/Audio/HeroSelect/Shifu_5_line_02.mp3
+    labels: []
+  - guid: 62667961b710ea74e8aa9352d5c0cf30
+    address: Assets/TestRes/Audio/HeroSelect/Shihunzhe_5_line_01.mp3
+    labels: []
+  - guid: 65f555cf7812d2346b6fc27de9df4c0b
+    address: Assets/TestRes/Audio/HeroSelect/Shihunzhe_5_line_02.mp3
+    labels: []
+  - guid: a8d7223ab9945a94ea6b068e665f289c
+    address: Assets/TestRes/Audio/HeroSelect/Taiyushen_5_line_01.mp3
+    labels: []
+  - guid: 3cdfb5a0747316846ac723a4b3cbc3bd
+    address: Assets/TestRes/Audio/HeroSelect/Taiyushen_5_line_02.mp3
+    labels: []
+  - guid: 6660b9af97b345543a71d805d9267e3a
+    address: Assets/TestRes/Audio/HeroSelect/Tanshigui_5_line_01.mp3
+    labels: []
+  - guid: 15d72cacaad1ec64c8dcd34f6e77a2cc
+    address: Assets/TestRes/Audio/HeroSelect/Tanshigui_5_line_02.mp3
+    labels: []
+  - guid: 90b4dbfc223939a4a948dd510b4c490a
+    address: Assets/TestRes/Audio/HeroSelect/vo_merchant.mp3
+    labels: []
+  - guid: 3ebd07be02f112d4fa00fc68883e4e34
+    address: Assets/TestRes/Audio/HeroSelect/Wenyiwushi_line_01.mp3
+    labels: []
+  - guid: 12cad8c2bea1d7949b04524463f3abb3
+    address: Assets/TestRes/Audio/HeroSelect/Wenyiwushi_line_02.mp3
+    labels: []
+  - guid: 133accc75e9105e49b0aa61c43617825
+    address: Assets/TestRes/Audio/HeroSelect/Xiong_line_01.mp3
+    labels: []
+  - guid: 352d0a9556a20e94cb913c8b0344c133
+    address: Assets/TestRes/Audio/HeroSelect/Xiong_line_02.mp3
+    labels: []
+  - guid: bc1eb30a687bda343839e868d6efabdf
+    address: Assets/TestRes/Audio/HeroSelect/Xiyiren_5_line_01.mp3
+    labels: []
+  - guid: 4f5ff67f2ff4b8340b0b79e8189ce12b
+    address: Assets/TestRes/Audio/HeroSelect/Xiyiren_5_line_02.mp3
+    labels: []
+  - guid: 0deefcf09aee47b43b37b771a8d995c4
+    address: Assets/TestRes/Audio/HeroSelect/Yanmo_5sp_line_01.mp3
+    labels: []
+  - guid: 288c8f088a7c3d04181f507414a4c4f9
+    address: Assets/TestRes/Audio/HeroSelect/Yanmo_5sp_line_02.mp3
+    labels: []
+  - guid: 794863596eb663c47967a19e18c01ac4
+    address: Assets/TestRes/Audio/HeroSelect/Yelang_5_line_01.mp3
+    labels: []
+  - guid: fa79c30f201c7d3468b861c62e7521a4
+    address: Assets/TestRes/Audio/HeroSelect/Yelang_5_line_02.mp3
+    labels: []
+  - guid: 138d7745cdabc754699c69e725d152be
+    address: Assets/TestRes/Audio/HeroSelect/Yiliaoyuanren_line_01.mp3
+    labels: []
+  - guid: 9caca075e8483204dba4229efae25f41
+    address: Assets/TestRes/Audio/HeroSelect/Yiliaoyuanren_line_02.mp3
+    labels: []
+  - guid: 32d56d54abb532d4f9bd02f2eca83920
+    address: Assets/TestRes/Audio/HeroSelect/Yuren_line_01.mp3
+    labels: []
+  - guid: fa96f5b56984e0b409a9dfc65303e610
+    address: Assets/TestRes/Audio/HeroSelect/Yuren_line_02.mp3
+    labels: []
+  - guid: 95acb6549ce74f14ca1eb85f0c1420c8
+    address: Assets/TestRes/Audio/HeroSelect/Zhizhu_5_line_01.mp3
+    labels: []
+  - guid: 57a1c8dc15cb4a84bb29889d13ebdff8
+    address: Assets/TestRes/Audio/HeroSelect/Zhizhu_5_line_02.mp3
+    labels: []
+  bundleMode: 0
+  bundleNaming: 1
+  contentSource: 1
+  includeInBuild: 1
+  staticContent: 1
+  bundleNamePrefix: 
+  groupColor: {r: 0.8784314, g: 0.3529412, b: 0.3529412, a: 1}

@@ -1,21 +1,25 @@
 {
   "name": "com.quarkasset",
   "displayName": "QuarkAsset",
-  "version": "0.7.6",
-  "unity": "2019.3",
-  "description": "Unity resource management solution",
-  "dependencies": {
-  },
+  "version": "2.0.0",
+  "unity": "2019.4",
+  "description": "QuarkAsset v2: manual asset groups with addressable entries, versioned AssetBundle builds, verified hot-update download (manifest hash + bundle MD5 + range resume), editor Play Mode debugging, and command-line/CI builds. The v1 AssetDatabase/AssetBundle loader APIs remain available.",
+  "dependencies": {},
   "repository": {
-		"type": "git",
-		"url": "https://github.com/DonnYep/QuarkAsset.git"
-	},
+    "type": "git",
+    "url": "https://github.com/DonnYep/QuarkAsset.git"
+  },
+  "documentationUrl": "https://github.com/DonnYep/QuarkAsset/blob/dev/Docs/QuarkAssetV2.md",
   "keywords": [
-    "AssetBundle"
+    "AssetBundle",
+    "Asset Management",
+    "Hot Update",
+    "Resources",
+    "Build Pipeline"
   ],
   "author": {
     "name": "DonnYep",
-		"email": "zhengdonn@gmail.com",
+    "email": "zhengdonn@gmail.com",
     "url": "https://github.com/DonnYep/QuarkAsset"
   }
 }

@@ -1,461 +1,414 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
 [![Issues:Welcome](https://img.shields.io/badge/Issues-welcome-blue.svg)](https://github.com/DonnYep/QuarkAsset/wiki)
 
-# QuarkAsset
+# QuarkAsset v2 使用手册
 
-QuarkAsset是一套轻量级的插件化Unity资源加载方案。 内置AssetDatabae与AssetBundle加载模式。加载模式皆支持引用计数，可实时查看资源信息。快速开发阶段可采用AssetDatabase模式，无需进行ab构建。调试阶段可采用AssetBundle模式，轻松构建ab资源。在构建ab时，支持对资源的加密。在Runtime加载资源时，可通过对应的密钥对资源进行解密。支持编辑内对包体分割，有效控制颗粒度。支持查看ab的依赖关系。内置BuildPipeline，可通过命令行实现自动化资源构建。支持构建预设，可版本控制构建profile预设。Jenkins自动化部署测试已通过。
-
------
-
-<a name="标题导航"></a>
-
-# 标题导航
-- [QuarkAsset](#quarkasset)
-- [标题导航](#标题导航)
-  - [UPM支持](#upm支持)
-  - [QuarkEditor编辑器](#quarkeditor编辑器)
-    - [AssetDatabaseTab](#assetdatabasetab)
-      - [设置AssetBundle](#设置assetbundle)
-      - [查看AssetBundle中的资源](#查看assetbundle中的资源)
-      - [查看AssetBundle依赖](#查看assetbundle依赖)
-      - [拆分AssetBundle](#拆分assetbundle)
-        - [依据子文件夹拆分](#依据子文件夹拆分)
-        - [依据每个资源个体拆分](#依据每个资源个体拆分)
-    - [AssetBundleTab](#assetbundletab)
-      - [使用本地设置](#使用本地设置)
-      - [使用构建预设](#使用构建预设)
-    - [AssetDatasetTab](#assetdatasettab)
-  - [QuarkRuntime入口-QuarkConfig](#quarkruntime入口-quarkconfig)
-    - [未选择加载模式](#未选择加载模式)
-    - [AssetDatabase加载模式](#assetdatabase加载模式)
-    - [AssetBundle加载模式](#assetbundle加载模式)
-  - [QuarkRuntime应用实例](#quarkruntime应用实例)
-    - [自定义入口实例](#自定义入口实例)
-  - [QuarkRuntime](#quarkruntime)
-    - [QuarkResources加载](#quarkresources加载)
-      - [QuarkResources同步加载](#quarkresources同步加载)
-      - [QuarkResources异步加载](#quarkresources异步加载)
-    - [QuarkResources卸载](#quarkResources卸载)
-      - [QuarkResources卸载单个资源](#quarkResources卸载单个资源)
-      - [QuarkResources卸载assetbundle](#quarkResources卸载assetbundle)
-  - [BuildPipeline](#buildpipeline)
-    - [打包配置](#打包配置)
-    - [命令行打包](#命令行打包)
-  - [差量更新](#差量更新)
-    - [文件清单合并](#文件清单合并)
-  - [注意事项](#注意事项)
+> 面向 **v2** 的操作说明。v1 的说明见 [README_V1.md](README_V1.md)；设计与实现细节见 [Docs/QuarkAssetV2.md](Docs/QuarkAssetV2.md)。
+>
+> 运行环境：Unity 2019.4+（C# 7.3）。v2 与 v1 共存，互不破坏。
 
 ---
 
-<a name="UPM支持"></a>
+## 目录
 
-## UPM支持
-
-* QuarkAsset是完全插件化的unity库，文件夹结构遵循unityPackage规范。
-
-* UPM本地导入。选择Assets/QuarkAsset文件夹，拷贝到工程目录的Packages目录下，完成导入。
-
-* UPM从git导入。url链接: https://github.com/DonnYep/QuarkAsset.git#upm 
+- [0. 安装](#0-安装)
+- [1. v2 是什么](#1-v2-是什么)
+- [2. 五分钟上手](#2-五分钟上手)
+- [3. 界面与操作](#3-界面与操作)
+  - [3.1 Asset Groups](#31-asset-groups)
+  - [3.2 Build](#32-build)
+  - [3.3 Play Mode](#33-play-mode)
+  - [3.4 Remote & Update](#34-remote--update)
+- [4. 构建产物与版本管理](#4-构建产物与版本管理)
+- [5. 运行时接入](#5-运行时接入)
+- [6. 打包机 / Jenkins](#6-打包机--jenkins)
+- [7. 菜单与快捷入口](#7-菜单与快捷入口)
+- [8. 常见问题](#8-常见问题)
 
 ---
 
-<a name="QuarkEditor编辑器"></a>
+## 0. 安装
 
-## QuarkEditor编辑器
+- **UPM（推荐）**：把 `QuarkAsset` 目录放到工程的 `Packages/` 下（如 `Packages/com.quarkasset`），或用 Git URL + `?path=/Assets/QuarkAsset` 引用本仓库。
+- **传统方式**：把 `Assets/QuarkAsset` 复制进工程的 `Assets/`。
+- 配置数据统一写到 **`Assets/QuarkAssetData/`**（包外，可写、可提交），v1 的 GlobalConfig / BuildConfig 也在其中；UPM 模式下不要手改包内文件。
+- 从早期 v2 升级时，`Assets/QuarkAsset/QuarkAssetData` 下的数据会在首次打开窗口时自动迁移到 `Assets/QuarkAssetData`。
 
-* Quark编辑器打开路径为`Window>QuarkAsset>QuarkAssetEdior`。
+---
 
-* 为实现团队协作，且灵活配置资源，Quark采用了`scriptableObject`作为资源寻址配置。
+## 1. v2 是什么
 
-* 配置文件可在Quark的编辑器最上方，点击`CreateDataset`生成。
+v2 把资源配置从「拖文件夹 + 按后缀扫描」改成「手动分组 + 显式条目」，并重写了打包与热更新链路：
 
-* 为方便阐述，下文统一采用`dataset`称呼Quark的资源寻址配置。
+- **手动分组**：组决定怎么打包（整组一个包 / 每个资源一个包 / 按标签分包），资源靠拖入赋值，不再看后缀。
+- **Address 寻址**：每个条目有唯一 `Address`，运行时可 `LoadAsset<T>("address")`；也兼容 v1 的「资源名 / 资源名.后缀 / 资源路径」。
+- **版本化打包**：版本号、平台、压缩、远端路径都保存在可提交的配置资产里。
+- **热更新**：清单哈希 + 包体 MD5 + 大小三重校验，并发下载、断点续传、失败重试、过期清理。
+- **编辑器调试**：Play Mode 三种模式（不打包 / 本地产物 / 先更新再加载）。
+- **CI**：一条命令构建，带参数、退出码与成功标记，仓库内提供 Jenkins 脚本模板。
 
-* Quark编辑器一共含三个选项卡，分别为:`AssetDatabaseTab`、`AssetBundleTab`与`AssetDatasetTab`。
+加载仍然走 v1 的 `QuarkResources`，所以业务代码的加载 API 不需要改。
 
-* `AssetDatabaseTab`用于为`dataset`设置assetbundle与生成资源寻址信息.
+---
 
-* `AssetBundleTab`用于为`dataset`生成assetbundle资源与相关处理。
+## 2. 五分钟上手
 
-* `AssetDatasetTab`用于为`dataset`设置可识别的文件后缀名。
+### 第 1 步：打开窗口
 
-<a name="QuarkEditor-AssetDatabaseTab"></a>
+`Window > QuarkAsset > V2 > QuarkAsset`
 
-### AssetDatabaseTab
+### 第 2 步：创建配置
 
-![Quark_AssetDatabaseTab](Docs/Images/Quark_AssetDatabaseTab.png)
+点窗口右上角的 **新建** 图标（或 `Window > QuarkAsset > V2 > Create Or Select Settings`），会生成并选中：
 
-* 此页面显示dataset中包含的AssetBundle信息。
+```
+Assets/QuarkAssetData/QuarkAssetSettings.asset
+```
 
-* 每一条bundle信息都可通过点击右键生成的菜单进行操作。
+> 这个资产是 v2 的唯一配置源，**需要提交到版本库**。
 
-* 每一条object信息都可通过点击右键生成的菜单进行操作。
+### 第 3 步：建组并放资源
 
-<a name="设置AssetBundle"></a>
+1. `Asset Groups` 页签 → 工具栏 `+ Create Group`；
+2. 从 Project 窗口把资源**拖到右侧对象列表**（整个右栏都可放，拖拽时整块高亮）；
+3. 也可以直接把资源从 Project 拖到右侧对象列表。
 
-#### &nbsp; 设置AssetBundle
+> 一个资源只能属于一个分组。已在其它组里的资源会被跳过并提示。
 
-* 将需要被打包为ab的文件夹或资源拖拽入bundle label窗口，被拖入的资源会自动生成ab名称。点击上方Build按钮，完成dataset资源识别。
-  
-<a name="查看AssetBundle中的资源"></a>
+### 第 4 步：构建
 
-#### &nbsp; 查看AssetBundle中的资源
+`Build` 页签 → 设置版本号、平台、远端地址 → 点 `Build`。
 
-* 选中需要查看的bundle，在右侧label中可缩放查看缩略图信息。
-![Quark_AssetDatabaseTab_Preview](Docs/Images/Quark_AssetDatabaseTab_Preview.png)
+默认产物：
 
+```
+Assets/StreamingAssets/QuarkAsset/        ← 随包组 + 清单
+ServerData/<BuildTarget>/                 ← 远端组 + 清单
+```
 
-<a name="查看AssetBundle依赖"></a>
+### 第 5 步：编辑器里跑起来
 
-#### &nbsp; 查看AssetBundle依赖
+`Play Mode` 页签 → 选 `Asset Database（最快，不打包）` → `Enter Play Mode`。
 
-* 如图所示，选择显示区类别，可查看bundle的依赖关系以及subbundle信息。
-![Quark_AssetDatabaseTab_Dependent](Docs/Images/Quark_AssetDatabaseTab_Dependent.png)
-
-
-<a name="拆分AssetBundle"></a>
-
-#### &nbsp; 拆分AssetBundle
-
-<a name="依据子文件夹拆分"></a>
-
-##### &nbsp; &nbsp; 依据子文件夹拆分
-
-* Mark as splittable
-![Quark_AssetDatabaseTab_SplitBundle](Docs/Images/Quark_AssetDatabaseTab_SplitBundle.png)
-
-* 选择bundle，点击右键显示菜单，点击"Mark as splittable"选项，被选中的bundle会被标记为可分割的bundle，点击"Build"按钮，刷新信息。
-  
-* 分割bundle的逻辑为，若bundle存在子文件夹，则第一级的子文件夹被标记为新的bundle，在构建bundle时会生成新的bundle，同时父级bundle则不会再构建。
-
-* `Splittable`与`Extract`是互斥的。即Splittable为true时，Extract无法为true，反之亦然。
-
-<br>
-
-<a name="依据每个资源个体拆分"></a>
-
-##### &nbsp; &nbsp; 依据每个资源个体拆分
-
-* Mark as extract
-![Quark_AssetDatabaseTab_ExtractBundle](Docs/Images/Quark_AssetDatabaseTab_ExtractBundle.png)
-
-* 选择bundle，点击右键显示菜单，点击"Mark as extract"选项，被选中的bundle会被标记为可分割的bundle，点击"Build"按钮，刷新信息。
-  
-* 当bundle被标记为Extract时，此bundle下的所有资源对象都将作为`独立的assetbundle`进行构建。此功能适用于变更频繁的资产。
-
-* `Extract`与`Splittable`是互斥的。即Extract为true时，Splittable无法为true，反之亦然。
-
-<div style="border-top: 1px solid black; margin-top: 20px; margin-bottom: 20px;"></div>
-
-<a name="QuarkEditor-AssetBundleTab"></a>
-
-### AssetBundleTab
-
-* 此Tab用于ab打包操作。
-
-* 打包ab时需要选择ab所对应的平台。若需要拷贝到streamingAssets文件夹，则勾选CopyToStreamingAssets选项。
-
-* 打包ab配置有两种选择，第一种是`使用本地设置`，第二种是`使用构建预设`。
-  * `本地设置`指打包ab的配置存储在本地设备。配置无法对其进行版本管理。
-  * `构建预设`指生成一个预设文件，可以在不同机器上使用相同的配置进行ab打包，且可以被版本控制管理。
-
-* 配置打包设置时，在更改需要变更的参数后，其余参数推荐使用默认值。
-
-<a name="使用本地设置"></a>
-
-#### &nbsp; 使用本地设置
-
-* 如图，调整变更自己需要的参数。
-![Quark_AssetBundleTab](Docs/Images/Quark_AssetBundleTab.png)
-
-<a name="使用构建预设"></a>
-
-#### &nbsp; 使用构建预设
-
-* 使用构建预设，如图。勾选`Use build profile`选项，勾选后切换为预设构建。
-![Quark_AssetBundleTab_UseBuildProfile](Docs/Images/Quark_AssetBundleTab_UseBuildProfile.png)
-
-<br>
-
-* 当构建预设不存在时，点击`+`按钮，生成一个构建预设。
-![Quark_AssetBundleTab_CreateBuildProfile](Docs/Images/Quark_AssetBundleTab_CreateBuildProfile.png)
-
-<br>
-
-* 构建预设与本地配置大体相同。
-![Quark_AssetBundleTab_BuildProfile](Docs/Images/Quark_AssetBundleTab_BuildProfile.png)
-
-
-<div style="border-top: 1px solid black; margin-top: 20px; margin-bottom: 20px;"></div>
-
-<a name="QuarkEditor-AssetDatasetTab"></a>
-
-### AssetDatasetTab
-![Quark_AssetDatasetTab](Docs/Images/Quark_AssetDatasetTab.png)
-
-* Dataset通过文件后缀名进行识别。 此列表表示所有可以被quark识别的文件后缀名类型。若自定义的后缀名未被quark识别，则在此页面增加需要被识别的后缀名。
-
------
-
-<a name="QuarkRuntime入口"></a>
-
-## QuarkRuntime入口-QuarkConfig
-
-* 选择合适初始化入口，挂载`QuarkConfig`脚本。
-
-<a name="QuarkConfig未选择加载模式"></a>
-
-### 未选择加载模式
-![QuarkConfig_None](Docs/Images/QuarkConfig_None.png)
-
-<div style="border-top: 1px solid black; margin-top: 20px; margin-bottom: 20px;"></div>
-
-<a name="QuarkConfig-AssetDatabase加载模式"></a>
-
-### AssetDatabase加载模式
-![QuarkConfig_AssetDatabase](Docs/Images/QuarkConfig_AssetDatabase.png)
-
-* 为`QuarkAssetDataset`赋予build好的dataset，即完成配置。
-
-<div style="border-top: 1px solid black; margin-top: 20px; margin-bottom: 20px;"></div>
-
-<a name="QuarkConfig-AssetBundle加载模式"></a>
-
-### AssetBundle加载模式
-![QuarkConfig_AssetBundle](Docs/Images/QuarkConfig_AssetBundle.png)
-
-* AssetBundle模式下默认采用StreamingAssets路径加载。
-
-* 若build后的ab文件处于StreamingAssets目录下的其他路径，勾选`EnableRelativeBuildPath`选项。勾选`EnableRelativeBuildPath`表示为采用`StreamingAssets`目录下的相对路径进行加载，需要在`RelativeBuildPath`中填入相对路径的地址。
-
-* 若在资源构建阶段进行了加密，则在Encryption折叠选项下填入对应的密钥与数字，Quark会在runtime自动解密。
-
-* QuarkRuntime加载资源会自动计算引用计数，并根据引用计数加载或卸载assetbundle，无需手动管理ab资源。
-
------
-    
-
-<a name="QuarkRuntime应用实例"></a>
-
-## QuarkRuntime应用实例
-
-<a name="自定义入口实例"></a>
-
-### 自定义入口实例
+业务代码照旧：
 
 ```csharp
-using Quark;
-using Quark.Asset;
-using System.IO;
-using UnityEngine;
-public class MyLauncher : MonoBehaviour
+var tex = QuarkResources.LoadAsset<Texture2D>("demo/texture");
+```
+
+---
+
+## 3. 界面与操作
+
+窗口共四个页签：`Asset Groups` / `Build` / `Play Mode` / `Remote & Update`。
+
+### 3.1 Asset Groups
+
+左侧是分组，右侧是选中分组里的资源；**多选分组时右侧显示这些分组的并集**，最前面的 `Group` 列标出每条资源属于哪个分组。左右比例可拖动，窗口布局会记住。
+
+![Asset Groups](Docs/Images/QuarkAssetV2_AssetGroups.png)
+
+#### 分组标识色
+
+每个分组创建时会分配一个**标识色**（存在分组资产里，仅编辑器识别用，不参与构建）：
+
+- 左侧分组行的**颜色块可直接点击改色**（文本区域用于重命名，两者互不影响）；
+- 色板固定 12 色，新分组优先取未被占用的颜色，旧分组按 GUID 稳定补色；
+- 右键分组 → `Randomize Color` 可换色。
+- 右侧 `Group` 列和右表头显示同色圆点。
+
+#### 分组操作
+
+| 操作 | 方式 |
+| --- | --- |
+| 新建分组 | 工具栏 `+ Create Group`，或左侧空白处右键 `Create Group` |
+| 重命名 | 选中后**慢速双击**（间隔 0.25~1.2 秒）、按 `F2`（macOS 为 `Cmd+Enter`），或右键 `Rename` |
+| 删除 | 右键 `Delete Group`（有确认框，会连带删除组资产文件） |
+| 复制设置 | 右键 `Duplicate`（只复制组设置，不复制资源） |
+| 多选 | `Ctrl` / `Shift`（macOS `Cmd` / `Shift`）多选后右键，可批量改打包方式、来源、静态标记 |
+| 分组批量操作 | 右键分组 → `Simplify Addresses` 简化整组地址；`Delete Group` 删除分组 |
+| 多选时看资源 | 选中多个分组后，右侧列表显示并集，`Group` 列标出资源所属分组；拖入时加到最后一个选中的分组 |
+| 快速改设置 | 分组行内的 `Mode` / `Source` 按钮点开即可改，`Static` / `In Build` 是勾选框；右侧对象区只显示分组信息与资源列表 |
+
+分组决定打包方式：
+
+| 设置 | 取值 | 说明 |
+| --- | --- | --- |
+| Pack Mode | `Pack Together` | 整组打成一个包（场景与普通资源自动分成两个包） |
+| | `Pack Separately` | 每个资源一个包，适合高频变更资源 |
+| | `Pack By Label` | 按标签集合分桶，每桶一个包 |
+| Source | `Local` / `Remote` | 随包发布 / 远端下载；切到 `Remote` 前需要先在 Build 页签配置远端加载地址与产物目录，否则会被拦截并提示 |
+| Static | 开 / 关 | 静态资源不参与热更覆盖（对应 Addressables 的 Prevent Updates） |
+| Bundle Naming | 组名 / 组名+哈希 / 仅哈希 | 内容变化时文件名是否变化（CDN 缓存击穿） |
+
+#### 资源操作
+
+| 操作 | 方式 |
+| --- | --- |
+| 添加 | 从 Project 拖入右侧的对象列表；拖文件夹会展开成资源列表 |
+| 重命名 Address | 条目上**慢速双击**、按 `F2`（macOS `Cmd+Enter`），或右键 `Rename Address` |
+| 简化 Address | 右键单条或多条 → `Simplify Address`，用资源名并自动去重 |
+| 删除 | 右键 `Delete` / 对象列表表头的 `Remove All`；`Remove All` 支持 `Ctrl+Z`（macOS `Cmd+Z`）撤销 |
+| 多选 | `Ctrl` / `Shift`（macOS `Cmd` / `Shift`），右键可批量 `Simplify Addresses`、`Copy N Addresses`、`Move To Group`、`Delete` |
+| 标签 | 右键 `Labels > Add/Remove ...`，或 `New Label...` |
+| 定位资源 | 双击条目 / 右键 `Ping Asset` |
+| 复制 | 右键 `Copy Address` / `Copy Asset Path` / `Copy GUID` |
+
+> 资源以 **GUID** 为身份，Address 是独立寻址键。移动/重命名资源或所在文件夹后，条目会按 GUID 自动找到新路径，
+> 不需要重新拖入；Address 保持原值（与 Addressables 一致），需要“路径式 Address”时用右键 `Simplify Addresses`。
+
+> **Address 是全清单唯一键**，可随便改；资源路径只是它的默认值。
+> 运行时 `LoadAsset` 会先按 Address 查，查不到再按 v1 的资源名/路径规则查。
+
+#### 拖拽为什么能整栏放
+
+拖放事件在 `TreeView` 之前被截获并独占，因此列头、行、空白区域都能接收拖入；高亮整块右栏就是在提示可放置范围。
+
+### 3.2 Build
+
+| 区域 | 内容 |
+| --- | --- |
+| Config | 配置资产路径（可 `Ping`），修改会即时写盘，随工程提交 git |
+| Version | `Build Version`（玩家可见，如 1.0.3）、`Internal Build`（自增）、`Auto Increment` |
+| Build | 平台、压缩（整次构建统一）、`Clean Build`、中间目录、是否复制到 StreamingAssets、StreamingAssets 子目录 |
+| Remote | 是否生成远端清单、远端产物目录、远端加载地址、清单 AES 加密与密钥 |
+| Validation | 缺资源、Address 重复、资源跨组、密钥长度非法等会直接列出 |
+| Actions | `Build`、打开产物目录、`Copy CI Command`、`Open Build Report` |
+| Last Build | 每个包体的最终文件名、大小、MD5 |
+
+![Build](Docs/Images/QuarkAssetV2_Build.png)
+
+路径支持占位符：`[BuildTarget]`、`[BuildVersion]`。
+
+构建报告：`Library/QuarkAsset/BuildReports/QuarkBuildReport.json`（不提交）。
+
+### 3.3 Play Mode
+
+选择调试方式后点 `Enter Play Mode`，进入播放时会自动在场景里创建 `[QuarkV2PlayModeHost]`：
+
+| 模式 | 行为 | 前置条件 |
+| --- | --- | --- |
+| `Asset Database` | 不打包，按分组生成 dataset，走 v1 的 AssetDatabase 加载；改资源重进播放即可 | 分组里有有效资源 |
+| `Local Bundles` | 加载 `StreamingAssets/<子目录>` 里的 v2 构建产物 | 先在 Build 页签构建过 |
+| `Remote Update` | 先拉远端清单、校验/下载到 `persistentDataPath/QuarkAsset`，再从持久化目录加载 | 远端地址可访问 |
+
+补充：
+
+- `Auto Bootstrap` 默认开启；关闭后可点 `Create Host In Current Scene` 手动挂宿主，或自己把 `Quark v2 Play Mode Host (Editor Only)` 组件挂到场景。
+- `Remote URL Override` 只影响调试，不写进配置；`Use Local Remote Output` 会把地址填成 `file:///.../ServerData/<target>`，**不用起 http 服务**。
+- Asset Database 模式会生成 `Assets/QuarkAssetData/PlayMode/QuarkAssetPlayModeDataset.asset`（可再生，已在 `.gitignore` 中）；分组变了点 `Regenerate Dataset`。
+- 宿主只在编辑器编译（`#if UNITY_EDITOR`），不会进播放器包。
+- 清单加密时密钥自动从 Settings 带入。
+
+### 3.4 Remote & Update
+
+- 下载参数：重试次数、超时、并发数、是否校验本地 MD5、是否清理过期包体；
+- 运行期地址预览（`QuarkManifest.json` / `QuarkManifest.hash` 的完整 URL）；
+- `Copy Runtime Settings Code`：生成运行时初始化代码；
+- `Check Remote Now`：同步拉远端清单，与本地发布目录比对并校验文件 MD5（发布前自检）；
+- 打开 StreamingAssets / persistentDataPath 目录。
+
+---
+
+## 4. 构建产物与版本管理
+
+```
+Assets/QuarkAssetData/
+    QuarkAssetSettings.asset          ← v2 构建配置（提交 git）
+    Groups/<GroupName>.asset          ← v2 分组（提交 git）
+    PlayMode/…                        ← 已 gitignore（编辑器调试用，可再生）
+    GlobalConfig/…                    ← v1 全局配置（提交 git）
+    BuildConfig/Configs/…             ← v1 构建预设（提交 git）
+
+Assets/StreamingAssets/<子目录>/      ← 产物（随包组 + 清单），按需提交或忽略
+ServerData/<BuildTarget>/             ← 产物（远端组 + 清单），上传 CDN
+QuarkAssetBuild/<BuildTarget>/        ← 中间产物，已 gitignore
+Library/QuarkAsset/BuildReports/      ← 构建报告，不提交
+```
+
+清单是 v1 `QuarkManifest` 的超集，因此 v1 的 loader 可以直接消费 v2 产物。
+
+> 以上配置全部位于包目录之外：QuarkAsset 以 UPM 包安装时 `Packages/...` 只读，编辑器新增/迁移的数据一律写到 `Assets/QuarkAssetData`。
+
+---
+
+## 5. 运行时接入
+
+### 5.1 启动时检查并更新
+
+```csharp
+using Quark.V2;
+
+var settings = QuarkV2UpdateSettings.CreateDefault();
+settings.RemoteUrl = "https://cdn.example.com/quark/Android";
+settings.AesKey = "";                     // 清单加密时必填
+settings.MaxConcurrentDownloads = 3;
+settings.RetryCount = 3;
+settings.TimeoutSeconds = 30;
+settings.VerifyLocalBundles = true;       // 本地 MD5 校验
+settings.DeleteObsoleteBundles = true;
+
+var updater = new QuarkV2UpdateManager(settings);
+updater.OnCheckCompleted += plan =>
 {
-    /// <summary>
-    /// QuarkAssetLoadMode下AssetDatabase模式所需的寻址数据。
-    /// <see cref="Quark.QuarkLoadMode"/>
-    /// </summary>
-    [SerializeField] QuarkDataset quarkDataset;
-    /// <summary>
-    /// ab Build 的相对地址。
-    /// </summary>
-    [SerializeField] string streamingRelativeBuildPath;
-    /// <summary>
-    /// 对称加密密钥。
-    /// </summary>
-    [SerializeField] string manifestAesKey;
-    /// <summary>
-    /// 加密偏移量。
-    /// </summary>
-    [SerializeField] ulong encryptionOffset;
-    private void Start()
-    {
-        //根据需要调用函数
-    }
-    void LanchAssetBundleMode()
-    {
-        //以AssetBundle模式启动
-        var myPath = Path.Combine(Application.streamingAssetsPath, streamingRelativeBuildPath);
-        QuarkResources.LaunchAssetBundleMode(myPath, () =>
-        {
-                //启动成功，进入游戏逻辑
-            }, (errorMsg) =>
-            {
-                //启动失败，处理异常
-            }, manifestAesKey, encryptionOffset);
-    }
-    void LanchAssetDatabaseMode()
-    {
-        //以AssetDatabase(unity editor 调试)模式启动。
-        QuarkResources.LaunchAssetDatabaseMode(quarkDataset, () =>
-        {
-                //启动成功，进入游戏逻辑
-            }, (errorMsg) =>
-            {
-                //启动失败，处理异常
-            });
-    }
-}
+    if (plan == null) return;             // 检查失败，原因在 OnError
+    Debug.Log(plan.GetSummary());         // 版本 / 待下载数量与体积
+    if (plan.HasDownload) updater.StartUpdate();
+    else StartGame();
+};
+updater.OnUpdateProgress += p => { /* p.CompletedCount / p.Progress */ };
+updater.OnUpdateCompleted += r => { if (r.Success) StartGame(); };
+updater.OnError += Debug.LogError;
+updater.CheckForUpdates();
 ```
------
 
-<a name="QuarkRuntime"></a>
-
-## QuarkRuntime
-
-* Quark的运行时类为为`QuarkResources`。
-
-* 加载资源时输入的名称可采用以下三种范式：
-    * 1、资源名。      
-    * 2、资源名.后缀   
-    * 3、资源路径      
-
-* 加载&卸载时请注意以下内容：
-    * 1、资源名大小写敏感的资源名 。示例：MyAudio
-    * 2、后缀名大小写不敏感。示例：MyAudio.mp3或MyAudio.MP3
-    * 3、资源路径大小写敏感，地址须以Assets/开头。示例：Assets/Audio/MyAudio.mp3。采用地址加载时，后缀名需要小写。
-
-<a name="QuarkResources加载"></a>
-
-### QuarkResources加载
-
-<a name="QuarkResources同步加载"></a>
-
-#### &nbsp; QuarkResources同步加载
+### 5.2 初始化加载器
 
 ```csharp
-var myAudio = QuarkResources.LoadAsset<AudioClip>("MyAudio");// 资源名加载
-var myText = QuarkResources.LoadAsset<TextAsset>("MyText.json");//资源名.后缀名加载
-var myTexture = QuarkResources.LoadAsset<Texture>("Assets/Textures/MyTexture.png");//完整路径加载。注意路径需要采用 / ，\\不支持！
+// 更新后的资源在 persistentDataPath/QuarkAsset
+var root = Path.Combine(Application.persistentDataPath, QuarkConstant.SYSTEM_NAME);
+QuarkResources.LaunchAssetBundleMode(root,
+    () => StartGame(),
+    err => Debug.LogError(err),
+    aesKey, 0);
+
+// 随包资源（未走热更）则指向 StreamingAssets 子目录
+// QuarkResources.LaunchAssetBundleMode(Path.Combine(Application.streamingAssetsPath, "QuarkAsset"), ...);
 ```
 
-<a name="QuarkResources异步加载"></a>
-
-#### &nbsp; QuarkResources异步加载
+### 5.3 加载资源
 
 ```csharp
-QuarkResources.LoadAssetAsync<AudioClip>("MyAudio",res=> 
-    //加载完成回调，获取资源, do sth
-});
-QuarkResources.LoadAssetAsync<TextAsset>("MyText.json",res=> 
-{
-    //加载完成回调，获取资源, do sth
-});
-QuarkResources.LoadAssetAsync<Texture>("Assets/Textures/MyTexture.png",res=> 
-{
-    //加载完成回调，获取资源, do sth
-});
-//异步加载场景
-QuarkResources.LoadSceneAsync("MyScene",progress=>{Debug.Log(progress);},()=>{Debug.Log("Load Done");},false);
+// Address（v2 推荐）
+var tex = QuarkResources.LoadAsset<Texture2D>("ui/icons/logo");
+
+// 也兼容 v1 的三种写法
+var audio = QuarkResources.LoadAsset<AudioClip>("MyAudio");
+var text  = QuarkResources.LoadAsset<TextAsset>("MyText.json");
+var prefab = QuarkResources.LoadAsset<GameObject>("Assets/Prefabs/MyPrefab.prefab");
+
+QuarkResources.LoadAssetAsync<GameObject>("ui/pages/main", go => { /* ... */ });
+QuarkResources.UnloadAsset("ui/icons/logo");
 ```
 
-
-
-<a name="QuarkResources卸载"></a>
-
-### QuarkResources卸载
-
-<a name="QuarkResources资源单个卸载"></a>
-
-#### &nbsp; QuarkResources卸载单个资源
-
-* 卸载与加载相同，都支持三种三种范式：
-    * 1、资源名。      
-    * 2、资源名.后缀   
-    * 3、资源路径      
-
-```csharp
-//资源名卸载单个资源
-QuarkResources.UnloadAsset("MyAudio"); 
-//资源名.后缀卸载单个资源
-QuarkResources.UnloadAsset("MyText.json"); 
-//资源路径卸载单个资源
-QuarkResources.UnloadAsset("Assets/Textures/MyTexture.png"); 
-//卸载场景
-QuarkResources.UnloadSceneAsync("MyScene",progress=>{Debug.Log(progress);},()=>{Debug.Log("Unload Done")); 
-```
-
-<a name="QuarkResources卸载assetbundle"></a>
-
-#### &nbsp; QuarkResources卸载assetbundle
-
-```csharp
-//卸载assetbundle
-QuarkResources.UnloadAssetBundle("MyBundle",true); 
-```
-<div style="border-top: 1px solid black; margin-top: 20px; margin-bottom: 20px;"></div>
-
-<a name="QuarkResources获取资源信息"></a>
-
-### QuarkResources获取资源信息
-
-```csharp
-  //获取单个资源的状态信息
-  QuarkResources.GetObjectInfo(myAssetName, out var info);
-```
-<a name="QuarkResources获取包体信息"></a>
-
-### QuarkResources获取包体信息
-
-```csharp
-  //获取一个包体的状态信息
-  QuarkResources.GetBundleInfo(myBundleName, out var info);
-```
-
------
-
-<a name="BuildPipeline"></a>
-
-## BuildPipeline
-
-* Quark支持自动化流水线，提供构建静态函数，目前测试可使用Jenkins进行自动化部署。
-
-<a name="打包配置"></a>
-
-### 打包配置
-
-* 选择一个项目中使用的QuarkAssetDataset类型文件，将文件名更改为QuarkAssetDataset后，放到Assets根目录下。放置完毕后路径应与如下相同。
-```
-Assets/QuarkAssetDataset.asset
-```
-<a name="命令行打包"></a>
-
-### 命令行打包
-
-* 命令行可调用的API如下：
-
-```csharp
-//打包指定平台的资源
-QuarkBuildPipeline.BuildAssetBundle(BuildTarget buildTarget);
-//通过预设进行构建
-QuarkBuildPipeline.BuildAssetBundleByProfile(string datasetPath, string buildProfilePath);
-```
-
-* 详细的命令可查看`QuarkBuildPipeline.cs`类。
+> Address 区分大小写，且不能包含 `[` `]`（引擎保留给子资源语法）。
 
 ---
 
-<a name="差量更新"></a>
+## 6. 打包机 / Jenkins
 
-## 差量更新
+### 6.1 命令
 
-* Quark支持母包内嵌加热更下载。
-
-* 目前支持StreamingAssets与persistentdatapath地址的同时加载。
-
-<a name="文件清单合并"></a>
-
-### 文件清单合并
-
-* 使用如下API，对不同的文件清单进行合并，获得合并的文件清单后即可使用不同路径下的ab资源。
-```csharp
-QuarkUtility.Manifest.MergeManifest(srcManifest,diffManifest,out var mergedManifest);
+```powershell
+Unity.exe -batchmode -nographics -quit -projectPath <project> `
+  -executeMethod Quark.Editor.V2.QuarkAssetCI.Build `
+  -logFile build.log `
+  -quarkTarget Android -quarkVersion 1.0.5 `
+  -quarkReportPath BuildReports/QuarkBuildReport.json
 ```
+
+可用参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `-quarkSettings <path>` | 配置资产路径（默认 `Assets/QuarkAssetData/QuarkAssetSettings.asset`） |
+| `-quarkTarget <BuildTarget>` | 覆盖平台 |
+| `-quarkVersion <x.y.z>` | 覆盖玩家可见版本 |
+| `-quarkInternalVersion <n>` | 覆盖内部构建号 |
+| `-quarkRemoteUrl <url>` | 覆盖远端加载地址 |
+| `-quarkRemoteBuildPath <path>` | 覆盖远端产物目录 |
+| `-quarkStreamingRelative <path>` | 覆盖 StreamingAssets 子目录 |
+| `-quarkCompression <None\|LZMA\|LZ4\|LZ4HC>` | 覆盖压缩 |
+| `-quarkClean <true\|false>` | 覆盖“构建前清空输出” |
+| `-quarkReportPath <file>` | 复制构建报告到指定位置 |
+
+命令行覆盖**不会写回**配置资产；要固定版本请改资产并提交。
+
+### 6.2 退出码与日志标记
+
+| 退出码 | 含义 | 日志标记 |
+| --- | --- | --- |
+| 0 | 成功 | `QUARK_BUILD_SUCCESS` |
+| 1 | 配置缺失 / 参数非法 | `QUARK_BUILD_FAILED code=1` |
+| 2 | 当前 Unity 未安装目标平台模块 | `code=2` |
+| 3 | 构建校验或构建失败 | `code=3` |
+| 4 | 未捕获异常 | `code=4` |
+
+### 6.3 仓库内脚本
+
+| 文件 | 用途 |
+| --- | --- |
+| [Tools/QuarkAssetBuild.ps1](Tools/QuarkAssetBuild.ps1) | Windows 一键打包（检查退出码 + 成功标记） |
+| [Tools/QuarkAssetBuild.bat](Tools/QuarkAssetBuild.bat) | 参数透传包装 |
+| [Tools/quark-build.sh](Tools/quark-build.sh) | Linux / macOS 代理机 |
+| [Tools/Jenkinsfile](Tools/Jenkinsfile) | Jenkins 参数化流水线示例（归档产物与报告） |
+
+本地示例：
+
+```powershell
+$env:UNITY_PATH = "D:\Unity\UnityApps\2019.4.16\Editor\Unity.exe"
+./Tools/QuarkAssetBuild.ps1 -Target StandaloneWindows64 -Version 1.0.5
+```
+
+Jenkins 侧：checkout → 调 `Tools/QuarkAssetBuild.ps1`（传 `-Target/-Version/-RemoteUrl/-ReportPath`）→ 归档 `ServerData/`、`Assets/StreamingAssets/QuarkAsset/`、`BuildReports/`、`quark-build.log`。
+
 ---
 
-<a name="注意事项"></a>
+## 7. 菜单与快捷入口
 
-## 注意事项
+```
+Window/QuarkAsset/V2
+├─ QuarkAsset                     ← 主窗口
+├─ Create Or Select Settings
+└─ Build
+   ├─ Build AssetBundles
+   ├─ Open Local Output
+   └─ Open Remote Output
 
-* 自动化部署构建资源请根据打包策略选择合适的清理方式。建议采用所有资源重新构建的策略。
+Assets/QuarkAsset V2
+└─ Add Selection To Group          ← Project 窗口右键
+```
 
-**[回到最上层](#标题导航)**
+v1 的全部编辑器入口在 `Window/QuarkAsset/V1/...`，详见 [README_V1.md](README_V1.md)。
+
+---
+
+## 8. 常见问题
+
+**拖不进右侧列表？**
+先在左侧选中一个分组；一个都没选时会自动新建 `New Group`。拖拽时整块右栏会高亮，松开后 Console 会打印 `拖入 N 个资源到分组 X`。
+
+**构建后窗口里的分组变空了？**
+构建过程会让分组资产重新导入，窗口会自动重导入配置并恢复；若仍是空的，关闭窗口重开即可。
+
+**Play Mode 选 Local Bundles 提示找不到 QuarkManifest.json？**
+先在 Build 页签构建一次。该模式读的是 `StreamingAssets/<子目录>`。
+
+**Remote Update 一直失败？**
+确认 `Remote URL` 可访问（浏览器能打开 `<url>/QuarkManifest.json`）；本地调试可点 `Use Local Remote Output` 用 `file://`。清单加密时密钥必须与构建一致。
+
+**更新成功后加载不到资源？**
+确认 `LaunchAssetBundleMode` 指向的根目录与更新目录一致：默认是 `persistentDataPath/QuarkAsset`。
+
+**Address 改了，代码里用哪个？**
+用新的 Address。Address 在全清单唯一，且支持随意改名，不受资源路径变化影响。
+
+**为什么构建产物里没有 `.manifest` 文件？**
+v2 用 `QuarkManifest.json` 作为唯一清单，Unity 生成的 `.manifest` 会被清理。
+
+**在 Project 里直接删除分组资产后，左侧还会残留吗？**
+不会。删除回调会把配置里失效的分组引用清掉并刷新分组树；如果是误删，Ctrl+Z 撤销后分组资产会被自动接回配置。
+
+**重命名/移动资源所在的文件夹后，条目会失效吗？**
+不会。条目保存的是 GUID，路径只是按 GUID 解析出来的缓存；资源移动/改名会触发 `AssetPostprocessor` 让缓存失效并重新解析，
+构建和校验都会用新路径。Address 不会自动改（与 Addressables 一致），需要路径式 Address 时用右键 `Simplify Addresses`。
+
+**同一个资源能放两个组吗？**
+不能。AssetBundle 构建不允许同一资源进两个包，v2 在拖入和构建前都会拦截。
+
+**压缩方式能按组设置吗？**
+不能。Unity 2019 的 `BuildAssetBundles` 压缩是整次构建级别的选项，按组拆多次构建会破坏跨组依赖。
+
+---
+
+更多设计细节、产物结构、校验流程与维护注意事项见 [Docs/QuarkAssetV2.md](Docs/QuarkAssetV2.md)。

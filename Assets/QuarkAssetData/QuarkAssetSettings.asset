@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d711ac848819c74e81bf2f23c7a6ed9, type: 3}
+  m_Name: QuarkAssetSettings
+  m_EditorClassIdentifier: 
+  groups:
+  - {fileID: 11400000, guid: 4a59cbdcaef176840bf0f0e60d0df801, type: 2}
+  - {fileID: 11400000, guid: f95ac68166547b142bc2328732e07478, type: 2}
+  - {fileID: 11400000, guid: 8622bf5f6bd32354d873c5aa90385a53, type: 2}
+  - {fileID: 11400000, guid: 32cfc72a92559b5408cac7914d11d49b, type: 2}
+  buildVersion: 1.0.0
+  internalBuildVersion: 4
+  autoIncrementInternalVersion: 1
+  buildTarget: 19
+  compression: 2
+  cleanBuild: 1
+  stagingBuildPath: QuarkAssetBuild/[BuildTarget]
+  copyToStreamingAssets: 1
+  streamingAssetsRelativePath: QuarkAsset
+  clearStreamingAssetsDestination: 1
+  buildRemoteCatalog: 1
+  remoteBuildPath: ServerData/[BuildTarget]
+  remoteLoadUrl: https://your.cdn.here/quark/[BuildTarget]
+  encryptManifest: 0
+  manifestAesKey: 
+  downloadRetryCount: 3
+  downloadTimeoutSeconds: 30
+  maxConcurrentDownloads: 3
+  verifyLocalBundles: 1
+  deleteObsoleteBundles: 1
+  labels: []
+  lastBuildVersion: 1.0.0
+  lastInternalBuildVersion: 3
+  lastBuildTime: 2026-10-24 18:01:13
+  lastBuildOutputPath: E:\Development\Donn\QuarkAsset\Assets\StreamingAssets\QuarkAsset
+  lastBuildRemotePath: E:\Development\Donn\QuarkAsset\ServerData\StandaloneWindows64
+  lastBuildTotalSize: 10262197

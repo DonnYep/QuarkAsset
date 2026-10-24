@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5be2efb7f45b74c8babf31ff471fbe, type: 3}
+  m_Name: audiokill
+  m_EditorClassIdentifier: 
+  groupName: audiokill
+  entries:
+  - guid: 338258690af0a7b4682f9503346fdc05
+    address: Aced
+    labels: []
+  - guid: cf919dba8bd78614b9344127372cf1be
+    address: Double_kill
+    labels: []
+  - guid: 79b5b361ac05f6445bcd4dd89b5c427a
+    address: Assets/TestRes/Audio/AudioKill/Enemy_goblin.mp3
+    labels: []
+  - guid: b1b241f4207a46e4787d6fed97cc8195
+    address: Assets/TestRes/Audio/AudioKill/Failed.mp3
+    labels: []
+  - guid: 289d475d66d364d42a1581ea0b5232f1
+    address: Assets/TestRes/Audio/AudioKill/First_blood.mp3
+    labels: []
+  - guid: 489f26e2b5b8ac149acbbf75153774fa
+    address: Assets/TestRes/Audio/AudioKill/our_base_is_under_attack.mp3
+    labels: []
+  - guid: e8e21a5447bb3b74a89f0c044aa5e377
+    address: Assets/TestRes/Audio/AudioKill/Our_Goblin.mp3
+    labels: []
+  - guid: b8bb74720710b7843861d939861d180a
+    address: Assets/TestRes/Audio/AudioKill/Our_Minions_ready.mp3
+    labels: []
+  - guid: 3a3c8e947a3a0f04787959355f0e3dfe
+    address: Assets/TestRes/Audio/AudioKill/Triple_kill.mp3
+    labels: []
+  - guid: 9e908630afe433842a9b0ca9cebafb51
+    address: Assets/TestRes/Audio/AudioKill/Victory.mp3
+    labels: []
+  bundleMode: 0
+  bundleNaming: 1
+  contentSource: 0
+  includeInBuild: 1
+  staticContent: 1
+  bundleNamePrefix: 
+  groupColor: {r: 0.738806, g: 1, b: 0, a: 1}

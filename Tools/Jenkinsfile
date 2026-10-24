@@ -1,0 +1,52 @@
+// QuarkAsset v2 · Jenkins 流水线示例
+// 放到 Jenkins 的 Pipeline script 里，或把本文件作为 Jenkinsfile 使用。
+pipeline {
+    agent any
+
+    parameters {
+        choice(name: 'TARGET', choices: ['StandaloneWindows64', 'Android', 'iOS', 'WebGL'], description: '构建平台')
+        string(name: 'BUILD_VERSION', defaultValue: '1.0.0', description: '玩家可见版本号')
+        string(name: 'UNITY_PATH', defaultValue: 'C:/Program Files/Unity/Hub/Editor/2019.4.16f1/Editor/Unity.exe', description: 'Unity 可执行文件')
+        string(name: 'REMOTE_URL', defaultValue: 'https://cdn.example.com/quark/${TARGET}', description: '远端资源根地址')
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build AssetBundles') {
+            steps {
+                // 配置来自仓库里的 Assets/QuarkAsset/QuarkAssetData/QuarkAssetSettings.asset
+                // 这里只做命令行覆盖，不会修改仓库中的配置
+                powershell '''
+                    ./Tools/QuarkAssetBuild.ps1 `
+                      -UnityPath "$env:UNITY_PATH" `
+                      -ProjectPath "$env:WORKSPACE" `
+                      -Target "$env:TARGET" `
+                      -Version "$env:BUILD_VERSION" `
+                      -RemoteUrl "$env:REMOTE_URL" `
+                      -ReportPath "$env:WORKSPACE/BuildReports/QuarkBuildReport.json" `
+                      -LogFile "$env:WORKSPACE/quark-build.log"
+                '''
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'ServerData/**', fingerprint: true, allowEmptyArchive: true
+                archiveArtifacts artifacts: 'Assets/StreamingAssets/QuarkAsset/**', fingerprint: true, allowEmptyArchive: true
+                archiveArtifacts artifacts: 'BuildReports/**', fingerprint: true, allowEmptyArchive: true
+                archiveArtifacts artifacts: 'quark-build.log', fingerprint: true, allowEmptyArchive: true
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'QuarkAsset v2 pipeline finished.'
+        }
+    }
+}

@@ -1,3 +1,16 @@
-﻿{
-	"name": "QuarkRuntime"
+{
+    "name": "QuarkRuntime",
+    "rootNamespace": "",
+    "references": [
+        "QuarkCommon"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

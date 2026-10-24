@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd5be2efb7f45b74c8babf31ff471fbe, type: 3}
+  m_Name: newsguide
+  m_EditorClassIdentifier: 
+  groupName: newsguide
+  entries:
+  - guid: 2873c597393d1f54cb3900fd80e5f5da
+    address: Assets/TestRes/Audio/newsguide/A1.mp3
+    labels: []
+  - guid: 2f10ad1b0df98d442b2358ac5785489b
+    address: Assets/TestRes/Audio/newsguide/A2.mp3
+    labels: []
+  - guid: e634d9fa0c1899244a040a5918608b6d
+    address: Assets/TestRes/Audio/newsguide/A3.mp3
+    labels: []
+  - guid: bbcd03f70b055b9488b3f09eeb669475
+    address: Assets/TestRes/Audio/newsguide/A4.mp3
+    labels: []
+  - guid: 9e500c8c72e90de409ad8017ea62f13a
+    address: Assets/TestRes/Audio/newsguide/A5.mp3
+    labels: []
+  - guid: 28f7ed56ad300934ca4cd9667b2e3a23
+    address: Assets/TestRes/Audio/newsguide/B.mp3
+    labels: []
+  - guid: 634bef0b41b18d4418818141212c5ebd
+    address: Assets/TestRes/Audio/newsguide/B6.mp3
+    labels: []
+  - guid: 3993fe728376c9a4fbe3aa7696ff07fd
+    address: Assets/TestRes/Audio/newsguide/B7.mp3
+    labels: []
+  - guid: 27bdb0ac1490cc14ca360b67f18cf5d5
+    address: Assets/TestRes/Audio/newsguide/B8.mp3
+    labels: []
+  - guid: e6fe3841bddbf7349a3c1e32ea7c5f18
+    address: Assets/TestRes/Audio/newsguide/B9.mp3
+    labels: []
+  - guid: 4afc483a0e985ac4497544be6f309da8
+    address: Assets/TestRes/Audio/newsguide/B10.mp3
+    labels: []
+  - guid: 36677ea5e10702b4b8f51957426d1087
+    address: Assets/TestRes/Audio/newsguide/B11.mp3
+    labels: []
+  - guid: e6a302a3b3db1234aa82a44b38f8f54b
+    address: Assets/TestRes/Audio/newsguide/B12.mp3
+    labels: []
+  - guid: 2a7907bc66939cf4abac8003beaccb36
+    address: Assets/TestRes/Audio/newsguide/B13.mp3
+    labels: []
+  - guid: 6c2d05fecb1387b4291aba28e2eddaa6
+    address: Assets/TestRes/Audio/newsguide/B14.mp3
+    labels: []
+  - guid: 1de24cb5e464f3f46b1eb2d265d486eb
+    address: Assets/TestRes/Audio/newsguide/B15.mp3
+    labels: []
+  bundleMode: 0
+  bundleNaming: 1
+  contentSource: 1
+  includeInBuild: 1
+  staticContent: 1
+  bundleNamePrefix: 
+  groupColor: {r: 0.8784314, g: 0.59607846, b: 0.24313726, a: 1}
