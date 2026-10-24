@@ -3,6 +3,8 @@
 
 # QuarkAsset v2 使用手册
 
+[English](README_EN.md) | 简体中文
+
 > 面向 **v2** 的操作说明。v1 的说明见 [README_V1.md](README_V1.md)；设计与实现细节见 [Docs/QuarkAssetV2.md](Docs/QuarkAssetV2.md)。
 >
 > 运行环境：Unity 2019.4+（C# 7.3）。v2 与 v1 共存，互不破坏。
@@ -71,7 +73,7 @@ Assets/QuarkAssetData/QuarkAssetSettings.asset
 
 1. `Asset Groups` 页签 → 工具栏 `+ Create Group`；
 2. 从 Project 窗口把资源**拖到右侧对象列表**（整个右栏都可放，拖拽时整块高亮）；
-3. 也可以直接把资源从 Project 拖到右侧对象列表。
+3. 资源也可以直接从 Project 拖入；一个资源只能属于一个分组，已在其它组里的会被跳过并提示。
 
 > 一个资源只能属于一个分组。已在其它组里的资源会被跳过并提示。
 
@@ -117,6 +119,8 @@ var tex = QuarkResources.LoadAsset<Texture2D>("demo/texture");
 - 右键分组 → `Randomize Color` 可换色。
 - 右侧 `Group` 列和右表头显示同色圆点。
 
+> 窗口顶部的保存图标负责保存全部修改（Settings / 分组 / 条目）；分组工具栏只保留 `+ Create Group`。
+
 #### 分组操作
 
 | 操作 | 方式 |
@@ -126,7 +130,7 @@ var tex = QuarkResources.LoadAsset<Texture2D>("demo/texture");
 | 删除 | 右键 `Delete Group`（有确认框，会连带删除组资产文件） |
 | 复制设置 | 右键 `Duplicate`（只复制组设置，不复制资源） |
 | 多选 | `Ctrl` / `Shift`（macOS `Cmd` / `Shift`）多选后右键，可批量改打包方式、来源、静态标记 |
-| 分组批量操作 | 右键分组 → `Simplify Addresses` 简化整组地址；`Delete Group` 删除分组 |
+| 分组批量操作 | 右键分组 → `Simplify Addresses` 简化整组地址；`Delete Group` / `Delete N Groups` 删除分组 |
 | 多选时看资源 | 选中多个分组后，右侧列表显示并集，`Group` 列标出资源所属分组；拖入时加到最后一个选中的分组 |
 | 快速改设置 | 分组行内的 `Mode` / `Source` 按钮点开即可改，`Static` / `In Build` 是勾选框；右侧对象区只显示分组信息与资源列表 |
 
@@ -147,9 +151,9 @@ var tex = QuarkResources.LoadAsset<Texture2D>("demo/texture");
 | --- | --- |
 | 添加 | 从 Project 拖入右侧的对象列表；拖文件夹会展开成资源列表 |
 | 重命名 Address | 条目上**慢速双击**、按 `F2`（macOS `Cmd+Enter`），或右键 `Rename Address` |
-| 简化 Address | 右键单条或多条 → `Simplify Address`，用资源名并自动去重 |
-| 删除 | 右键 `Delete` / 对象列表表头的 `Remove All`；`Remove All` 支持 `Ctrl+Z`（macOS `Cmd+Z`）撤销 |
-| 多选 | `Ctrl` / `Shift`（macOS `Cmd` / `Shift`），右键可批量 `Simplify Addresses`、`Copy N Addresses`、`Move To Group`、`Delete` |
+| 简化 Address | 右键单条或多条 → `Simplify Address` / `Simplify Addresses`，用资源名并自动去重 |
+| 删除 | 右键 `Delete`（多选 `Delete Selected (N)`）/ 对象列表表头的 `Remove All`；`Remove All` 支持 `Ctrl+Z`（macOS `Cmd+Z`）撤销 |
+| 多选 | `Ctrl` / `Shift`（macOS `Cmd` / `Shift`），右键可批量 `Simplify Addresses`、`Copy N Addresses`、`Move To Group`、`Delete Selected (N)` |
 | 标签 | 右键 `Labels > Add/Remove ...`，或 `New Label...` |
 | 定位资源 | 双击条目 / 右键 `Ping Asset` |
 | 复制 | 右键 `Copy Address` / `Copy Asset Path` / `Copy GUID` |
