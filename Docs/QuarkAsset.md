@@ -220,7 +220,7 @@ Play Mode：`QuarkAssetPlayMode` 用 `EditorPrefs` 记录模式与远端覆盖�
 - 合并阶段此前验证过统一启动器、RemoteUpdate 更新安装与回退等完整路径；本轮未重跑这些启动器 / 更新端到端场景，但单独验证了下载器与更新计划相关语义。
 - 启动接口重构后（Unity 2019.4.16 Editor Play Mode）：新启动测试全部通过——随包本地启动、并发启动保护与回调、已加载清单同步启动、非法 AES 密钥、加密清单与随后的空密钥重启、缺失的已安装清单报错、远端更新后从双根加载（Remote 包只存在于已安装根）、`Source=Auto` 优先已安装清单、更新失败回退随包与关闭回退报错；更新后的 AssetDatabase 测试与原有 PlayMode 加载回归测试继续通过；四个程序集及不带 `UNITY_EDITOR` 的 Runtime 编译均为 0 error。
 
-测试脚本不进入仓库（位于本机 `E:\AIAgentWork\DeepSeek\ops\_dshcache\20-projects\quarkasset\smoke\Assets\Smoke\Editor\`）。
+测试脚本不进入仓库；如需复现，在临时 Unity 测试工程中运行，验证完成后清理即可。
 
 ## 10. 已知限制与后续方向
 

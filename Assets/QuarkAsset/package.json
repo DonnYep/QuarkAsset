@@ -3,7 +3,7 @@
   "displayName": "QuarkAsset",
   "version": "2.1.0",
   "unity": "2019.4",
-  "description": "QuarkAsset: a lightweight, dependency-free Unity asset management and hot-update plugin. Manual asset groups, address and batch loading, verified manifest/MD5 downloads, versioned AssetBundle builds, Play Mode debugging, CI builds and a single QuarkLauncher entry point.",
+  "description": "QuarkAsset: a lightweight, dependency-free Unity asset management and hot-update plugin. Manual asset groups, address and batch loading, verified manifest/MD5 downloads, versioned AssetBundle builds, Play Mode debugging, CI builds and a simple QuarkResources launch entry point.",
   "dependencies": {},
   "repository": {
     "type": "git",
@@ -19,7 +19,6 @@
   ],
   "author": {
     "name": "DonnYep",
-    "email": "zhengdonn@gmail.com",
     "url": "https://github.com/DonnYep/QuarkAsset"
   }
 }

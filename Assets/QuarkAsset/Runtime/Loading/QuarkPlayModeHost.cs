@@ -43,7 +43,7 @@ namespace Quark
         [SerializeField] QuarkDataset dataset;
         [Tooltip("StreamingAssets 下的子目录，例如 QuarkAsset")]
         [SerializeField] string streamingRelativePath = "QuarkAsset";
-        [Tooltip("RemoteUpdate 模式的远端根地址，例如 http://127.0.0.1:8000/quark/StandaloneWindows64 或 file:///E:/.../ServerData/StandaloneWindows64")]
+        [Tooltip("RemoteUpdate 模式的远端根地址，例如 http://127.0.0.1:8000/quark/StandaloneWindows64 或 file:///<工程根目录>/ServerData/StandaloneWindows64")]
         [SerializeField] string remoteUrl = string.Empty;
         [Tooltip("清单 AES 密钥；与构建配置一致，不加密则留空")]
         [SerializeField] string aesKey = string.Empty;

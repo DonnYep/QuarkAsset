@@ -14,7 +14,7 @@
   ./Tools/QuarkAssetBuild.ps1 -UnityPath "C:\Program Files\Unity\Hub\Editor\2019.4.16f1\Editor\Unity.exe" -Target Android -Version 1.0.5
 
 .EXAMPLE
-  $env:UNITY_PATH="D:\Unity\UnityApps\2019.4.16\Editor\Unity.exe"; ./Tools/QuarkAssetBuild.ps1 -Target StandaloneWindows64
+  $env:UNITY_PATH="C:\Program Files\Unity\Hub\Editor\2019.4.16f1\Editor\Unity.exe"; ./Tools/QuarkAssetBuild.ps1 -Target StandaloneWindows64
 #>
 param(
     # Unity 可执行文件；不传则读环境变量 UNITY_PATH

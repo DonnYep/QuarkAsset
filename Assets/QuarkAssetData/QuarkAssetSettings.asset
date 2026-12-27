@@ -41,6 +41,6 @@ MonoBehaviour:
   lastBuildVersion: 1.0.0
   lastInternalBuildVersion: 3
   lastBuildTime: 2026-10-24 18:01:13
-  lastBuildOutputPath: E:\Development\Donn\QuarkAsset\Assets\StreamingAssets\QuarkAsset
-  lastBuildRemotePath: E:\Development\Donn\QuarkAsset\ServerData\StandaloneWindows64
+  lastBuildOutputPath: Assets/StreamingAssets/QuarkAsset
+  lastBuildRemotePath: ServerData/StandaloneWindows64
   lastBuildTotalSize: 10262197
