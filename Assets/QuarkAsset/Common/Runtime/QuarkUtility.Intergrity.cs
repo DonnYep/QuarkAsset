@@ -1,4 +1,4 @@
-﻿using Quark.Asset;
+using Quark.Asset;
 using Quark.Manifest;
 using System.Collections.Generic;
 using System.IO;
@@ -18,12 +18,8 @@ namespace Quark
                     var bundleKey = bundleInfo.QuarkAssetBundle.BundleKey;
                     var bundleName = bundleInfo.QuarkAssetBundle.BundleName;
                     var filePath = Path.Combine(path, bundleKey);
-                    long fileLength = 0;
-                    if (File.Exists(filePath))
-                    {
-                        var fileInfo = new FileInfo(filePath);
-                        fileLength = fileInfo.Length;
-                    }
+                    var fileInfo = new FileInfo(filePath);
+                    long fileLength = fileInfo.Exists ? fileInfo.Length : 0;
                     var intergrityInfo = new QuarkFileIntergrityInfo(fileLength, bundleInfo.BundleSize, bundleKey, bundleName);
                     intergrityInfoList.Add(intergrityInfo);
                 }
@@ -42,12 +38,8 @@ namespace Quark
                     var bundleKey = mergedBundle.QuarkBundleAsset.QuarkAssetBundle.BundleKey;
                     var bundleName = mergedBundle.QuarkBundleAsset.QuarkAssetBundle.BundleName;
                     var filePath = Path.Combine(path, bundleKey);
-                    long fileLength = 0;
-                    if (File.Exists(filePath))
-                    {
-                        var fileInfo = new FileInfo(filePath);
-                        fileLength = fileInfo.Length;
-                    }
+                    var fileInfo = new FileInfo(filePath);
+                    long fileLength = fileInfo.Exists ? fileInfo.Length : 0;
                     var intergrityInfo = new QuarkFileIntergrityInfo(fileLength, mergedBundle.QuarkBundleAsset.BundleSize, bundleKey, bundleName);
                     intergrityInfoList.Add(intergrityInfo);
                 }
@@ -66,12 +58,8 @@ namespace Quark
                     var bundleKey = mergedBundle.QuarkBundleAsset.QuarkAssetBundle.BundleKey;
                     var bundleName = mergedBundle.QuarkBundleAsset.QuarkAssetBundle.BundleName;
                     var filePath = Path.Combine(path, bundleKey);
-                    long fileLength = 0;
-                    if (File.Exists(filePath))
-                    {
-                        var fileInfo = new FileInfo(filePath);
-                        fileLength = fileInfo.Length;
-                    }
+                    var fileInfo = new FileInfo(filePath);
+                    long fileLength = fileInfo.Exists ? fileInfo.Length : 0;
                     var intergrityInfo = new QuarkFileIntergrityInfo(fileLength, mergedBundle.QuarkBundleAsset.BundleSize, bundleKey, bundleName);
                     intergrityInfoList.Add(intergrityInfo);
                 }

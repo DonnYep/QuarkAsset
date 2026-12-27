@@ -1,413 +1,267 @@
-[![License: MIT](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
-[![Issues:Welcome](https://img.shields.io/badge/Issues-welcome-blue.svg)](https://github.com/DonnYep/QuarkAsset/wiki)
+# QuarkAsset Manual
 
-# QuarkAsset v2 User Guide
+A lightweight, dependency-free Unity asset management and hot-update plugin. Works with Unity 2019.4+ (C# 7.3).
 
-[简体中文](README.md) | English
+## Features
 
-> This guide covers **v2** only. For v1 see [README_V1.md](README_V1.md); design and implementation details are in [Docs/QuarkAssetV2.md](Docs/QuarkAssetV2.md).
->
-> Requires Unity 2019.4+ (C# 7.3). v1 and v2 coexist without breaking each other.
+- **Address lookup**: stable addresses, with legacy lookups by asset name / name.extension / asset path.
+- **Loading**: sync, async, batch loading and bundle preloading; reference counting; AssetDatabase and AssetBundle modes.
+- **Download / update**: manifest hash + bundle MD5 + size verification, concurrent downloads, retries, resume and obsolete cleanup.
+- **Packing**: per-group build modes (whole group / per asset / by label), Local (streaming) and Remote content, hash/name bundle naming.
+- **Version validation**: manifest content hash, update diff plan, local file verification and a manifest Compare / Merge / Parse tool window.
+- **Unified boot**: one `QuarkLauncher` component handles check → download → verify → install → launch.
 
----
+## Architecture and layout
 
-## Contents
+QuarkAsset has three core layers plus a separate examples folder:
 
-- [0. Installation](#0-installation)
-- [1. What is v2](#1-what-is-v2)
-- [2. Five-minute setup](#2-five-minute-setup)
-- [3. UI and operations](#3-ui-and-operations)
-  - [3.1 Asset Groups](#31-asset-groups)
-  - [3.2 Build](#32-build)
-  - [3.3 Play Mode](#33-play-mode)
-  - [3.4 Remote & Update](#34-remote--update)
-- [4. Build output and version control](#4-build-output-and-version-control)
-- [5. Runtime integration](#5-runtime-integration)
-- [6. Build machine / Jenkins](#6-build-machine--jenkins)
-- [7. Menus](#7-menus)
-- [8. FAQ](#8-faq)
+- **Common**: manifest models, Compare / Merge, JSON, MD5 / file integrity, shared utilities and async primitives. Used by both Runtime and Editor.
+- **Runtime**: boot, asset loading and hot updates. It consumes Common models and never reads editor configuration assets.
+- **Editor**: settings assets, groups, builder, windows, Play Mode debugging, version tools and CI.
+- **Examples**: `QuarkLauncher` / hot-update usage examples.
 
----
+The logical dependency direction is **`Editor → Runtime → Common`**: Editor produces build artifacts (AssetBundles, manifests and the editor-only Dataset), while Runtime consumes them and does not depend on editor windows or build workflows.
 
-## 0. Installation
-
-- **UPM (recommended)**: place the `QuarkAsset` folder under `Packages/` (e.g. `Packages/com.quarkasset`), or use a Git URL with `?path=/Assets/QuarkAsset`.
-- **Classic**: copy `Assets/QuarkAsset` into your project's `Assets/`.
-- All editable data lives in **`Assets/QuarkAssetData/`** (outside the package, writable and committable). v1 GlobalConfig / BuildConfig also live there. Do not edit files inside the package when installed via UPM.
-- Upgrading from an early v2 build: data under `Assets/QuarkAsset/QuarkAssetData` is migrated automatically the first time the window opens.
-
----
-
-## 1. What is v2
-
-v2 replaces “drag folders + scan by extension” with “manual groups + explicit entries”, and rewrites the build and hot-update pipeline:
-
-- **Manual groups**: a group decides how assets are packed (one bundle per group / one bundle per asset / buckets by label). Assets are assigned by drag-and-drop; extensions no longer matter.
-- **Address lookup**: every entry has a unique `Address`, so runtime code can call `LoadAsset<T>("address")`. v1 lookup by asset name / name.extension / asset path still works.
-- **Versioned builds**: build version, internal build number, platform, compression and remote paths are stored in a committable settings asset.
-- **Hot update**: manifest hash + bundle MD5 + size verification, concurrent downloads, resume, retries and obsolete-bundle cleanup.
-- **Editor debugging**: three Play Mode modes (no build / local bundles / update then load).
-- **CI**: one command with arguments, exit codes and a success marker; Jenkins scripts are included.
-
-Loading still goes through v1's `QuarkResources`, so existing gameplay code keeps working.
-
----
-
-## 2. Five-minute setup
-
-### Step 1: open the window
-
-`Window > QuarkAsset > V2 > QuarkAsset`
-
-### Step 2: create settings
-
-Click the **New** icon at the top-right (or `Window > QuarkAsset > V2 > Create Or Select Settings`). This creates and selects:
-
-```
-Assets/QuarkAssetData/QuarkAssetSettings.asset
+```text
+[Editor]
+  Data (QuarkAssetSettings / Groups / Entries)
+    └─ Build → AssetBundles + QuarkManifest + QuarkDataset
+  UI · PlayMode · Version · CI
+        │ build artifacts / debug data
+        ▼
+[Runtime]
+  QuarkLauncher / QuarkResources
+    ├─ Boot: Launch* → QuarkDataProxy + Loader
+    ├─ Load: QuarkLoadModeProvider → Loader → tasks/scheduler → QuarkOperationHandle<T>
+    └─ Update: QuarkUpdateManager → QuarkUpdatePlan → QuarkDownloader → Install
+        │ uses
+        ▼
+[Common]
+  QuarkManifest / QuarkBundle / QuarkObject · Compare / Merge
+  LitJson · MD5 / file integrity · shared utilities and async primitives
 ```
 
-> This asset is the single source of truth for v2 and **should be committed**.
+### Modules and responsibilities
 
-### Step 3: create a group and add assets
-
-1. In the `Asset Groups` tab, click `+ Create Group`;
-2. Drag assets from the Project window into the **object list on the right** (the whole right panel accepts drops; it highlights while dragging);
-3. An asset can belong to only one group; assets already in another group are skipped with a message.
-
-### Step 4: build
-
-In the `Build` tab, set version / platform / remote URL, then click `Build`.
-
-Default output:
-
-```
-Assets/StreamingAssets/QuarkAsset/        ← local groups + catalog
-ServerData/<BuildTarget>/                 ← remote groups + catalog
-```
-
-### Step 5: run it in the editor
-
-In the `Play Mode` tab, choose `Asset Database (fastest, no build)` and click `Enter Play Mode`.
-
-Gameplay code stays the same:
-
-```csharp
-var tex = QuarkResources.LoadAsset<Texture2D>("demo/texture");
+```text
+Assets/QuarkAsset/
+├─ Common/
+│  ├─ Runtime/     manifest models, Compare/Merge, JSON, MD5/integrity, shared utilities, async primitives
+│  └─ Editor/      editor constants, utilities, EditorCoroutine
+├─ Runtime/
+│  ├─ Loading/     QuarkResources, QuarkLauncher, QuarkLoadModeProvider, QuarkOperationHandle,
+│  │               QuarkBatchLoadScheduler/Tasks, Dataset, State, Loader/, Requester/
+│  └─ Update/      QuarkUpdateManager, QuarkUpdatePlan(Builder), QuarkDownloader,
+│                  QuarkManifestIO, QuarkLocalStorage, QuarkUpdateSettings
+├─ Editor/
+│  ├─ Data/        QuarkAssetSettings / QuarkAssetGroup / QuarkAssetEntry
+│  ├─ Build/       QuarkAssetBuilder / QuarkAssetBuildResult
+│  ├─ UI/          QuarkAssetWindow and its four tabs
+│  ├─ PlayMode/    QuarkAssetPlayMode
+│  ├─ Version/     manifest Compare / Merge / Parse
+│  └─ CI/          QuarkAssetCI
+└─ Examples/       hot-update example
 ```
 
----
+**Configuration is stored outside the package**, under **`Assets/QuarkAssetData/`** (writable and commit-friendly):
 
-## 3. UI and operations
-
-The window has four tabs: `Asset Groups` / `Build` / `Play Mode` / `Remote & Update`.
-
-### 3.1 Asset Groups
-
-The left side lists groups; the right side lists assets of the selected group(s). **When multiple groups are selected, the right list shows the union** and the leading `Group` column identifies the owner of each entry. The splitter is draggable and remembered.
-
-![Asset Groups](Docs/Images/QuarkAssetV2_AssetGroups.png)
-
-#### Group color tags
-
-Every group gets an **identity color** when created (stored in the group asset; editor-only, not part of builds):
-
-- Click the color swatch on the left group row to change it (the text area is reserved for renaming, so the two do not conflict);
-- The palette has 12 colors; new groups take an unused color, old groups get a stable color derived from their GUID;
-- Right-click a group → `Randomize Color` to change it;
-- The right-side `Group` column and header show a matching colored dot.
-
-> The save icon at the top of the window saves all changes (settings / groups / entries); the group toolbar only keeps `+ Create Group`.
-
-#### Group operations
-
-| Operation | How |
-| --- | --- |
-| Create | Toolbar `+ Create Group`, or right-click empty space → `Create Group` |
-| Rename | **Slow double-click** (0.25–1.2 s), press `F2` (`Cmd+Enter` on macOS), or right-click → `Rename` |
-| Delete | Right-click → `Delete Group` (asks for confirmation; deletes the group asset too) |
-| Duplicate settings | Right-click → `Duplicate` (settings only, entries are not copied) |
-| Multi-select | `Ctrl` / `Shift` (`Cmd` / `Shift` on macOS); right-click for batch changes |
-| Batch group actions | Right-click → `Simplify Addresses` for the whole group; `Delete Group` / `Delete N Groups` |
-| View assets of multiple groups | Select several groups; the right list shows the union and the `Group` column shows ownership; drops go to the last selected group |
-| Quick edit | `Mode` / `Source` buttons in each group row open a menu; `Static` / `In Build` are checkboxes. The right object area only shows group info and the asset list |
-
-Group settings:
-
-| Setting | Values | Meaning |
-| --- | --- | --- |
-| Pack Mode | `Pack Together` | One bundle for the whole group (scenes and regular assets are split into two bundles) |
-| | `Pack Separately` | One bundle per asset, good for frequently changing assets |
-| | `Pack By Label` | One bundle per label bucket |
-| Source | `Local` / `Remote` | Ship with the build / download from a CDN. Switching to `Remote` requires remote load URL and build path to be configured in the Build tab, otherwise the change is blocked with a warning |
-| Static | on / off | Static assets are not overwritten by hot updates (similar to Addressables' Prevent Updates) |
-| Bundle Naming | group name / group name + hash / hash only | Whether file names change when content changes (CDN cache busting) |
-
-#### Asset operations
-
-| Operation | How |
-| --- | --- |
-| Add | Drag assets into the right list; dragged folders are expanded into their assets |
-| Rename Address | **Slow double-click** the entry, press `F2` (`Cmd+Enter` on macOS), or right-click → `Rename Address` |
-| Simplify Address | Right-click one or more entries → `Simplify Address` / `Simplify Addresses`; uses the asset name and de-duplicates |
-| Delete | Right-click `Delete` (multi: `Delete Selected (N)`) or the `Remove All` button in the object list header; `Remove All` supports `Ctrl+Z` (`Cmd+Z` on macOS) |
-| Multi-select | `Ctrl` / `Shift` (`Cmd` / `Shift` on macOS); right-click for `Simplify Addresses`, `Copy N Addresses`, `Move To Group`, `Delete Selected (N)` |
-| Labels | Right-click → `Labels > Add/Remove ...`, or `New Label...` |
-| Locate asset | Double-click an entry / right-click → `Ping Asset` |
-| Copy | Right-click → `Copy Address` / `Copy Asset Path` / `Copy GUID` |
-
-> Assets are identified by **GUID**; Address is an independent lookup key. Moving or renaming an asset/folder keeps the entry valid because the path is re-resolved from the GUID; no need to drag it again. Address keeps its value (same as Addressables); use right-click `Simplify Addresses` when you want a path-like address.
-
-> **Address is unique across the catalog.** The asset path is only its default value. Runtime `LoadAsset` looks up Address first, then falls back to v1's name/path rules.
-
-#### Why the whole right panel accepts drops
-
-The drop event is intercepted before `TreeView` and consumed, so column headers, rows and empty space all accept drops. The full-panel highlight indicates the drop target.
-
-### 3.2 Build
-
-| Area | Content |
-| --- | --- |
-| Config | Settings asset path (can be pinged); changes are written immediately and committed with the project |
-| Version | `Build Version` (player-facing, e.g. 1.0.3), `Internal Build` (auto increment), `Auto Increment` |
-| Build | Platform, compression (applies to the whole build), `Clean Build`, staging folder, whether to copy into StreamingAssets, StreamingAssets subfolder |
-| Remote | Whether to emit a remote catalog, remote output folder, remote load URL, manifest AES encryption and key |
-| Validation | Missing assets, duplicate Addresses, assets in multiple groups, invalid key length, etc. |
-| Actions | `Build`, open output folders, `Copy CI Command`, `Open Build Report` |
-| Last Build | Final bundle name, size and MD5 for each bundle |
-
-![Build](Docs/Images/QuarkAssetV2_Build.png)
-
-Paths support placeholders: `[BuildTarget]`, `[BuildVersion]`.
-
-Build report: `Library/QuarkAsset/BuildReports/QuarkBuildReport.json` (not committed).
-
-### 3.3 Play Mode
-
-Choose a mode and click `Enter Play Mode`. A `[QuarkV2PlayModeHost]` object is created automatically in the scene:
-
-| Mode | Behavior | Requirement |
-| --- | --- | --- |
-| `Asset Database` | No build; generates a dataset from groups and uses v1's AssetDatabase loader | The selected groups contain valid assets |
-| `Local Bundles` | Loads v2 build output from `StreamingAssets/<subfolder>` | Build at least once from the Build tab |
-| `Remote Update` | Fetches the remote catalog, verifies/downloads to `persistentDataPath/QuarkAsset`, then loads from there | Remote URL is reachable |
-
-Notes:
-
-- `Auto Bootstrap` is on by default. When disabled, click `Create Host In Current Scene`, or add the `Quark v2 Play Mode Host (Editor Only)` component manually.
-- `Remote URL Override` only affects debugging and is not written into settings. `Use Local Remote Output` fills a `file:///.../ServerData/<target>` URL, so **no HTTP server is required**.
-- Asset Database mode generates `Assets/QuarkAssetData/PlayMode/QuarkAssetPlayModeDataset.asset` (regenerable, gitignored). Click `Regenerate Dataset` after group changes.
-- The host is compiled only in the editor (`#if UNITY_EDITOR`) and is never included in player builds.
-- The manifest AES key is taken from Settings automatically.
-
-### 3.4 Remote & Update
-
-- Download settings: retries, timeout, concurrency, local MD5 verification, obsolete-bundle cleanup;
-- Runtime URL preview for `QuarkManifest.json` / `QuarkManifest.hash`;
-- `Copy Runtime Settings Code`: generates runtime initialization code;
-- `Check Remote Now`: fetches the remote catalog and compares it with the local publish folder, verifying file MD5 (pre-publish self-check);
-- Open StreamingAssets / persistentDataPath folders.
-
----
-
-## 4. Build output and version control
-
-```
+```text
 Assets/QuarkAssetData/
-    QuarkAssetSettings.asset          ← v2 build settings (commit)
-    Groups/<GroupName>.asset          ← v2 groups (commit)
-    PlayMode/…                        ← gitignored (editor debugging, regenerable)
-    GlobalConfig/…                    ← v1 global config (commit)
-    BuildConfig/Configs/…             ← v1 build profiles (commit)
-
-Assets/StreamingAssets/<subfolder>/   ← output (local groups + catalog), commit or ignore as needed
-ServerData/<BuildTarget>/             ← output (remote groups + catalog), upload to CDN
-QuarkAssetBuild/<BuildTarget>/        ← staging output, gitignored
-Library/QuarkAsset/BuildReports/      ← build reports, not committed
+├─ QuarkAssetSettings.asset     Single source: version, target, compression, output paths, remote URL, download options
+└─ Groups/<GroupName>.asset     Groups and entries; entries reference assets by GUID and addresses are written into the manifest
 ```
 
-The catalog is a superset of v1's `QuarkManifest`, so the v1 loader can consume v2 output directly.
+### Key data flows
 
-> All of the above lives outside the package: when QuarkAsset is installed via UPM, `Packages/...` is read-only, so all editor-written/migrated data goes to `Assets/QuarkAssetData`.
+| Flow | Path |
+| --- | --- |
+| **Build** | `QuarkAssetSettings` + `Groups` → `QuarkAssetBuilder` → `BuildPipeline.BuildAssetBundles` → Local (StreamingAssets) / Remote bundles + `QuarkManifest.json` / `.hash`; the Play Mode Dataset is generated from the same group configuration |
+| **Boot** | `QuarkLauncher` (StreamingAssets / PersistentDataPath / RemoteUpdate / AssetDatabase) → `QuarkResources.Launch*` → `QuarkDataProxy` + the selected Loader |
+| **Load** | `QuarkResources.LoadXxxAsync` → `QuarkOperationHandle<T>`; `QuarkLoadModeProvider` dispatches to the AssetBundle or AssetDatabase Loader by current mode; `QuarkBatchLoadScheduler` polls tasks and shares in-flight bundle loads |
+| **Update** | `QuarkUpdateManager` → compare local / remote manifests into `QuarkUpdatePlan` → `QuarkDownloader` downloads and verifies → `QuarkManifestIO` installs the local manifest → boot with persistent / streaming mixed roots |
 
----
+### Key design rules
 
-## 5. Runtime integration
+- **Single runtime facade**: `QuarkResources` is the public entry point; `QuarkLoadModeProvider` selects the mode, and both loaders follow the same Address, bundle dependency and reference-count semantics.
+- **Handles own references**: resource, scene, batch and preload async APIs all return `QuarkOperationHandle<T>`; successful handles release their references through `Release()`, and scene handles must be released after the scene is unloaded.
+- **Shared bundle loading**: in-flight loads for the same bundle are merged by `QuarkBatchLoadScheduler` / `BundleLoadState` across batch, single-asset and scene tasks; the scheduler is advanced by a single Update driver.
+- **Two roots**: when persistent and streaming roots are both explicit, Remote bundles load from persistent and Local bundles from streaming; the legacy single-root entry keeps loading everything from that root.
+- **Editor / runtime decoupling**: build configuration exists only under `Assets/QuarkAssetData/`; Runtime consumes manifests or Datasets, not Settings / Group assets.
 
-### 5.1 Check and update at startup
+## Install
+
+- UPM: put this folder at `Packages/com.quarkasset` (Git URL with `?path=/Assets/QuarkAsset` also works).
+- Or copy `Assets/QuarkAsset` into your project's `Assets/` folder.
+- Commit the generated `Assets/QuarkAssetData/` assets.
+
+## Quick start
+
+1. Open `Window > QuarkAsset > QuarkAsset` and create `Assets/QuarkAssetData/QuarkAssetSettings.asset`.
+2. In **Asset Groups**, create a group, drag assets in and set their Address.
+3. In **Build**, set version, target, compression and output paths, then build.
+4. For editor debugging, use **Play Mode** (Asset Database / Local Bundles / Remote Update).
+5. For runtime, add the **QuarkLauncher** component and configure its launch mode.
+
+## Runtime
+
+### QuarkLauncher
+
+`QuarkLauncher` fields:
+
+- `launchMode`: `StreamingAssets`, `PersistentDataPath`, `RemoteUpdate`, or editor-only `AssetDatabase`.
+- `autoStart`, `streamingRelativePath`, `persistentRelativePath`, `manifestAesKey`, `encryptionOffset`.
+- `remoteUrl`, `fallbackToStreamingOnUpdateFailure` and download/verification options.
+
+`RemoteUpdate` runs `QuarkUpdateManager` first, installs the local catalog, then calls:
 
 ```csharp
-using Quark.V2;
-
-var settings = QuarkV2UpdateSettings.CreateDefault();
-settings.RemoteUrl = "https://cdn.example.com/quark/Android";
-settings.AesKey = "";                     // required when the manifest is encrypted
-settings.MaxConcurrentDownloads = 3;
-settings.RetryCount = 3;
-settings.TimeoutSeconds = 30;
-settings.VerifyLocalBundles = true;       // verify local MD5
-settings.DeleteObsoleteBundles = true;
-
-var updater = new QuarkV2UpdateManager(settings);
-updater.OnCheckCompleted += plan =>
-{
-    if (plan == null) return;             // check failed; see OnError
-    Debug.Log(plan.GetSummary());         // version / pending count and size
-    if (plan.HasDownload) updater.StartUpdate();
-    else StartGame();
-};
-updater.OnUpdateProgress += p => { /* p.CompletedCount / p.Progress */ };
-updater.OnUpdateCompleted += r => { if (r.Success) StartGame(); };
-updater.OnError += Debug.LogError;
-updater.CheckForUpdates();
+QuarkResources.LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, aesKey, offset);
 ```
 
-### 5.2 Initialize the loader
+Remote bundles are read from the persistent root; Local bundles still come from StreamingAssets when both roots are explicit. Events: `OnCheckProgress`, `OnUpdateProgress`, `OnReady`, `OnError`. State: `IsReady`, `IsBusy`, `Error`, `LastUpdateError`, `Updater`.
+
+Manual start:
 
 ```csharp
-// Updated content lives in persistentDataPath/QuarkAsset
-var root = Path.Combine(Application.persistentDataPath, QuarkConstant.SYSTEM_NAME);
-QuarkResources.LaunchAssetBundleMode(root,
-    () => StartGame(),
-    err => Debug.LogError(err),
-    aesKey, 0);
+using Quark;
 
-// For content shipped with the build (no hot update), point to the StreamingAssets subfolder
-// QuarkResources.LaunchAssetBundleMode(Path.Combine(Application.streamingAssetsPath, "QuarkAsset"), ...);
+QuarkResources.LaunchAssetBundleModeFromPath(
+    streamingRoot, persistentRoot, streamingRoot,
+    () => Debug.Log("ready"), err => Debug.LogError(err), aesKey, 0);
 ```
 
-### 5.3 Load assets
+### Loading
 
 ```csharp
-// Address (recommended for v2)
-var tex = QuarkResources.LoadAsset<Texture2D>("ui/icons/logo");
-
-// v1's three lookup styles also work
-var audio = QuarkResources.LoadAsset<AudioClip>("MyAudio");
-var text  = QuarkResources.LoadAsset<TextAsset>("MyText.json");
-var prefab = QuarkResources.LoadAsset<GameObject>("Assets/Prefabs/MyPrefab.prefab");
-
-QuarkResources.LoadAssetAsync<GameObject>("ui/pages/main", go => { /* ... */ });
+var texture = QuarkResources.LoadAsset<Texture2D>("ui/icons/logo");
 QuarkResources.UnloadAsset("ui/icons/logo");
 ```
 
-> Address is case-sensitive and cannot contain `[` or `]` (reserved by the engine for sub-asset syntax).
+Async loading returns `QuarkOperationHandle<T>`, not a `Coroutine`. Await it, subscribe to `Completed`, or use its `Task`:
 
----
+```csharp
+var handle = QuarkResources.LoadAssetAsync<GameObject>("ui/pages/main");
+var prefab = await handle;                   // null on failure; inspect handle.Error
+if (handle.IsSucceeded)
+    Debug.Log(prefab.name);
+handle.Release();                            // successful handles must release their references
 
-## 6. Build machine / Jenkins
+// The callback overload still exists; subscribing to an already completed handle fires immediately.
+var callbackHandle = QuarkResources.LoadAssetAsync<TextAsset>("DataA", asset => { });
 
-### 6.1 Command
+// yield return handle is also supported (the handle implements CustomYieldInstruction),
+// but the loading API itself returns a handle, never a Coroutine.
+```
+
+Handle members: `Status`, `IsDone`, `IsSucceeded`, `IsValid`, `IsReleased`, `Progress`, `Error`, `Result`, `Completed`, `Task`, `Release()` and `Dispose()`. `await handle` does not throw on failure: it returns the default result, so check `IsSucceeded` / `Status` and `Error`. `Release()` returns true only on the first call for a successful handle; failed handles hold no references and return false.
+
+`LoadAssetAsync`, the non-generic `LoadAssetAsync(address, Type)`, `LoadPrefabAsync`, `LoadMainAndSubAssetsAsync`, `LoadAllAssetAsync`, all `LoadSceneAsync` overloads, `UnloadSceneAsync` and `UnloadAllSceneAsync` return this same handle family. Synchronous `LoadAssets*` variants return already-completed handles.
+
+Batch loading:
+
+```csharp
+var load = QuarkResources.LoadAssetsAsync<GameObject>(addresses);
+await load;                         // or yield return load;
+if (load.IsSucceeded)
+{
+    for (int i = 0; i < load.Result.Length; i++)
+        Instantiate(load.Result[i]);
+}
+load.Release();
+```
+
+Preload only:
+
+```csharp
+var preload = QuarkResources.PreloadAsync(new[] { "prefabs/enemy", "ui/icons/logo" });
+if (await preload)
+{
+    var prefab = QuarkResources.LoadAsset<GameObject>("prefabs/enemy");
+    Instantiate(prefab);
+    QuarkResources.UnloadAsset("prefabs/enemy");
+}
+preload.Release();
+```
+
+Scene loading and unloading:
+
+```csharp
+var sceneHandle = QuarkResources.LoadSceneAsync("HandleScene", additive: true);
+var scene = await sceneHandle;
+var unloadHandle = QuarkResources.UnloadSceneAsync("HandleScene");
+await unloadHandle;
+unloadHandle.Release();
+sceneHandle.Release();                       // unload the scene before releasing the scene handle
+```
+
+A successful scene handle holds references to the scene bundle and scene object. Wait for the unload handle before releasing it.
+
+Batch APIs: `LoadAssetsAsync<T>`, `LoadAssets<T>`, `LoadAssetsAsync(addresses, type)`, `LoadAssets(addresses, type)`, `PreloadAsync`, `Preload`, `PreloadAssetBundlesAsync`, `PreloadAssetBundles`. They also return `QuarkOperationHandle<T>`; synchronous variants return completed handles.
+
+Each bundle is loaded once per operation and shared between waiters; dependency closures are deduplicated; asset requests use one operation and a single hidden driver, not one Unity coroutine per asset. Duplicate addresses load the asset once but keep one result slot and one reference per slot. `Release()` is idempotent; do not both `Release()` and per-result `UnloadAsset` on the same results. A synchronous `LoadAsset` for a bundle whose async load is still in flight returns null; wait for the handle first. `Instantiate` remains main-thread work.
+
+## Loading principles and performance
+
+> Documents the current loading pipeline, the performance work already applied, and reproducible baselines. Implementation lives in `Runtime/Loading`, `Runtime/Update`, `Editor/Build` and `Common`.
+
+### Loading principles
+
+1. **Entry and mode dispatch**: `QuarkResources.Load*` → `QuarkLoadModeProvider`, which selects `QuarkAssetBundleLoader` or `QuarkAssetDatabaseLoader` for the current `QuarkLoadMode`.
+2. **Single asset**: `QuarkSingleAssetTask<T>` resolves the Address → `QuarkBundleLoadLease` takes reference weights for the root bundle and its full dependency closure → `TryBeginBundleLoads` waits for or reuses a shared `BundleLoadState` → one `AssetBundle.LoadAssetAsync` → on success, the object reference and bundle lease are owned by `QuarkOperationHandle<T>`.
+3. **Batch and preload**: `QuarkAssetBatchTask<T>` resolves addresses to unique objects. Duplicate addresses load the asset once but keep one result slot and one reference per slot, while root bundle weights are aggregated by use count. Once all bundles are ready, each unique object issues one `AssetBundleRequest`, and results are written back in input order. Preload only loads bundles, not assets.
+4. **Scheduling and release**: single-asset, sub-asset, all-assets, preload, scene and unload tasks are queued in `QuarkBatchLoadScheduler` and polled by a single hidden driver `Update`. A successful handle's `Release()` returns both object references and bundle weights; `AssetBundle.Unload` runs only after weights reach zero.
+5. **Sharing and caching**: in-flight loads for the same bundle are merged in `pendingBundleLoads` / `BundleLoadState`; dependency closures are cached in `bundleClosureCache`; multiple slots referencing the same root bundle traverse that closure only once.
+6. **Other modes**: scene load / unload tasks drive `SceneManager`; AssetDatabase mode reads synchronously and completes the same handle API immediately.
+
+Loading APIs never return a `Coroutine`, and the scheduler does not create one coroutine per asset; `await` / `Completed` are driven by handle completion. The startup manifest download still uses an internal coroutine and is not part of the asset loading API.
+
+### Performance-related implementation
+
+- **Loading**: a dedicated lightweight task for single assets avoids the full batch path's dictionaries, lists and mapping arrays; batch containers are pre-sized to the input count; `string[]` / `List<string>` inputs are copied once at exact length; the scheduler compacts completed tasks in one pass; bundle release no longer allocates temporary lists or scaled weight tables; the single-root lease no longer creates a `params` array.
+- **Download**: `MaxConcurrentDownloads` controls concurrency, with timeout, retry, Range resume and streaming writes through `DownloadHandlerFile`; active bytes are maintained as an O(1) incremental total instead of O(n) summation; target directories are created once with de-duplication; global progress events are throttled to roughly 20 Hz, with a forced final report when a task completes.
+- **Packaging**: bundle copy and MD5 share a single sequential read (on a hot-cache 64 MiB baseline this is about parity with copy-then-hash; the main benefit is one fewer full read); `SerializeWithHash` produces the manifest content and hash from one serialization, and catalog output, local install and the build report reuse that hash; stale-entry cleanup is a single O(n) compaction pass; entries already validated before the build are not checked with `File.Exists` again.
+- **Verification**: MD5 uses a 64KB sequential buffer stream with a thread-local buffer and direct hexadecimal output; `VerifyFile` opens the file once for both the size check and MD5; multi-file directory MD5 no longer materializes a `MemoryStream` / `ToArray`; with `VerifyLocalBundles` enabled, newly shipped local bundles are not verified while building the plan and are checked once later by `VerifyUnchangedBundles`.
+
+### Performance baseline
+
+> Environment: Unity 2019.4.16 Editor, Windows, batchmode, with files in the OS cache. CPU / IO rows are averages of 3 runs; handle allocation and download progress events are separate Play Mode samples. Measurements come from temporary smoke benchmark scripts that are not committed.
+
+| Item | Before | After | Notes |
+| --- | --- | --- | --- |
+| MD5 of a 64 MiB file | 553 ms | 379 ms | ~1.46×; ~116 → 169 MiB/s |
+| `VerifyFile` (size + MD5) | 507 ms | 379 ms | ~1.34×; single open + 64KB buffer |
+| Build-time manifest handling, 1500 bundles | 144 ms | 52 ms | JSON serializations reduced from 3 to 1 |
+| Allocation per single-asset handle creation | ≈960 B | ≈448 B | Handle + task, average of 64 creations |
+| Local HTTP download progress events (6 × 512 KiB) | 1025 | 11 | Global throttling; final byte count correct, event count varies with frame rate |
+
+Additional verification: a local HTTP download of 6 bundles totaling 3 MiB succeeded and passed size + MD5 verification for every bundle; the manifest, hash file and build report for 11 built bundles agree, and every bundle passes its manifest hash check.
+
+**Performance boundaries**: these are isolated CPU / IO baselines, not CDN throughput. Download throughput depends on bandwidth, concurrency and disk; tune `MaxConcurrentDownloads`. A full build is still dominated by Unity's `BuildPipeline.BuildAssetBundles`; the table measures builder-side overhead only. AssetBundle decompression and `Object.Instantiate` still run on Unity's main thread, so single-operation gains must not be extrapolated to a proportional end-to-end loading or build speedup.
+
+## Update and verification
+
+`QuarkUpdateManager` checks the remote manifest hash/catalog, compares local bundles, downloads changed Remote bundles, verifies size + MD5, then installs the local manifest with an atomic write. Call `StartUpdate()` after a successful check even when `plan.HasDownload` is false; it still installs the local catalog and applies cleanup. Events: `OnCheckProgress`, `OnCheckCompleted`, `OnUpdateProgress`, `OnUpdateCompleted`, `OnError`.
+
+`Window/QuarkAsset/Version Tools` provides manifest Compare / Merge / Parse.
+
+## Build and CI
+
+`QuarkAssetBuilder.Build(settings)` builds explicit AssetBundleBuild entries. Addresses are written to `addressableNames`; Local groups output under StreamingAssets, Remote groups under the remote output path. Both output local and remote catalogs (`QuarkManifest.json`, `QuarkManifest.hash`).
 
 ```powershell
 Unity.exe -batchmode -nographics -quit -projectPath <project> `
-  -executeMethod Quark.Editor.V2.QuarkAssetCI.Build `
-  -logFile build.log `
-  -quarkTarget Android -quarkVersion 1.0.5 `
-  -quarkReportPath BuildReports/QuarkBuildReport.json
+  -executeMethod Quark.Editor.QuarkAssetCI.Build `
+  -logFile build.log -quarkTarget Android -quarkVersion 1.0.5
 ```
 
-Available arguments:
+Exit codes: 0 success, 1 config/argument error, 2 missing target module, 3 build failure, 4 uncaught exception. Success marker: `QUARK_BUILD_SUCCESS`.
 
-| Argument | Meaning |
-| --- | --- |
-| `-quarkSettings <path>` | Settings asset path (default `Assets/QuarkAssetData/QuarkAssetSettings.asset`) |
-| `-quarkTarget <BuildTarget>` | Override platform |
-| `-quarkVersion <x.y.z>` | Override player-facing version |
-| `-quarkInternalVersion <n>` | Override internal build number |
-| `-quarkRemoteUrl <url>` | Override remote load URL |
-| `-quarkRemoteBuildPath <path>` | Override remote output folder |
-| `-quarkStreamingRelative <path>` | Override StreamingAssets subfolder |
-| `-quarkCompression <None\|LZMA\|LZ4\|LZ4HC>` | Override compression |
-| `-quarkClean <true\|false>` | Override “clean output before build” |
-| `-quarkReportPath <file>` | Copy the build report to a custom location |
+## Migration notes
 
-Command-line overrides **are not written back** to the settings asset. To pin a version, edit and commit the asset.
+- `Runtime/V1`, `Runtime/V2`, `Editor/V1` and `Editor/V2` are merged into `Runtime/Loading`, `Runtime/Update` and `Editor`.
+- Public `V2` suffixes are removed: `QuarkV2UpdateManager` → `QuarkUpdateManager`, `QuarkAssetSettingsV2` → `QuarkAssetSettings`, `QuarkAssetBuilderV2` → `QuarkAssetBuilder`, etc.
+- Removed superseded systems: V1 GlobalConfig/BuildConfig windows, old V1 updater/downloader/verifier and build profiles. Old folder-scanned entries must be added to groups.
+- Synchronous loading APIs such as `QuarkResources.LoadAsset*` and `UnloadAsset` remain. Async loading returns `QuarkOperationHandle<T>` instead of `Coroutine`; callback overloads remain, and callbacks for already-completed handles fire immediately.
+- Only `Assets/QuarkAssetData/QuarkAssetSettings.asset` and `Groups/*.asset` are read as configuration.
 
-### 6.2 Exit codes and log markers
-
-| Exit code | Meaning | Log marker |
-| --- | --- | --- |
-| 0 | Success | `QUARK_BUILD_SUCCESS` |
-| 1 | Missing settings / invalid arguments | `QUARK_BUILD_FAILED code=1` |
-| 2 | Target platform module not installed | `code=2` |
-| 3 | Validation or build failure | `code=3` |
-| 4 | Unhandled exception | `code=4` |
-
-### 6.3 Scripts in this repository
-
-| File | Purpose |
-| --- | --- |
-| [Tools/QuarkAssetBuild.ps1](Tools/QuarkAssetBuild.ps1) | One-click Windows build (checks exit code + success marker) |
-| [Tools/QuarkAssetBuild.bat](Tools/QuarkAssetBuild.bat) | Argument pass-through wrapper |
-| [Tools/quark-build.sh](Tools/quark-build.sh) | Linux / macOS agent version |
-| [Tools/Jenkinsfile](Tools/Jenkinsfile) | Parameterized Jenkins pipeline example (archives output and reports) |
-
-Local example:
-
-```powershell
-$env:UNITY_PATH = "D:\Unity\UnityApps\2019.4.16\Editor\Unity.exe"
-./Tools/QuarkAssetBuild.ps1 -Target StandaloneWindows64 -Version 1.0.5
-```
-
-On Jenkins: checkout → call `Tools/QuarkAssetBuild.ps1` (pass `-Target/-Version/-RemoteUrl/-ReportPath`) → archive `ServerData/`, `Assets/StreamingAssets/QuarkAsset/`, `BuildReports/` and `quark-build.log`.
-
----
-
-## 7. Menus
-
-```
-Window/QuarkAsset/V2
-├─ QuarkAsset                     ← main window
-├─ Create Or Select Settings
-└─ Build
-   ├─ Build AssetBundles
-   ├─ Open Local Output
-   └─ Open Remote Output
-
-Assets/QuarkAsset V2
-└─ Add Selection To Group          ← Project window context menu
-```
-
-All v1 editor entries are under `Window/QuarkAsset/V1/...`; see [README_V1.md](README_V1.md).
-
----
-
-## 8. FAQ
-
-**Can't drop into the right list?**
-Select a group first; if none is selected a `New Group` is created automatically. The whole right panel highlights while dragging, and the Console logs `拖入 N 个资源到分组 X`.
-
-**Groups appear empty after a build?**
-The build reimports group assets. The window reimports and reloads settings automatically; if it is still empty, close and reopen the window.
-
-**Play Mode says it cannot find `QuarkManifest.json` in Local Bundles mode?**
-Build once from the Build tab first; this mode reads `StreamingAssets/<subfolder>`.
-
-**Remote Update keeps failing?**
-Make sure the remote URL is reachable (a browser can open `<url>/QuarkManifest.json`). For local debugging, click `Use Local Remote Output` to use `file://`. When the manifest is encrypted, the key must match the build.
-
-**Updated successfully but assets fail to load?**
-Make sure `LaunchAssetBundleMode` points to the same root as the update output: `persistentDataPath/QuarkAsset` by default.
-
-**I renamed an Address; which one should code use?**
-Use the new Address. Address is unique in the catalog and can be changed freely without being affected by asset path changes.
-
-**Why is there no `.manifest` file in the build output?**
-v2 uses `QuarkManifest.json` as the only catalog; Unity-generated `.manifest` files are removed.
-
-**I deleted a group asset in the Project window; does it leave a stale entry?**
-No. The deletion callback prunes invalid group references and refreshes the group tree. If it was an accident, `Ctrl+Z` restores the group asset and it is re-attached automatically.
-
-**I renamed/moved the folder containing an asset; does the entry break?**
-No. Entries store GUIDs; the path is a cache resolved from the GUID. Asset moves trigger an `AssetPostprocessor` that refreshes the path, so builds and validation use the new path. Address does not change automatically (same as Addressables); use right-click `Simplify Addresses` for a path-like address.
-
-**Can the same asset be in two groups?**
-No. AssetBundle builds cannot put one asset into two bundles; v2 blocks it during drag-and-drop and before building.
-
-**Can compression be set per group?**
-No. In Unity 2019 `BuildAssetBundles` compression is a build-wide option; splitting builds per group would break cross-group dependencies.
-
----
-
-For design details, output layout, verification flow and maintenance notes, see [Docs/QuarkAssetV2.md](Docs/QuarkAssetV2.md).
+See [Docs/QuarkAsset.md](Docs/QuarkAsset.md) for architecture and implementation details.

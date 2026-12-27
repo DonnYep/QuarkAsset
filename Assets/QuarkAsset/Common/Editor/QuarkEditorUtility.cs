@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
@@ -146,30 +146,15 @@ namespace Quark.Editor
         public static string CreateDirectoryMd5(string dirPath, List<string> exts)
         {
             var filePaths = Directory.GetFiles(dirPath, "*", SearchOption.AllDirectories).OrderBy(p => p).ToArray();
-
-            using (var ms = new MemoryStream())
+            var selectedFiles = new List<string>(filePaths.Length);
+            for (int i = 0; i < filePaths.Length; i++)
             {
-                foreach (var filePath in filePaths)
-                {
-                    string fileExt = Path.GetExtension(filePath).ToLower();
-                    if (!exts.Contains(fileExt))
-                        continue;
-                    using (var file = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-                    {
-                        file.CopyTo(ms);
-                    }
-                }
-                using (var hash = MD5Cng.Create())
-                {
-                    byte[] data = hash.ComputeHash(ms.ToArray());
-                    var sBuilder = new StringBuilder();
-                    for (int i = 0; i < data.Length; i++)
-                    {
-                        sBuilder.Append(data[i].ToString("x2"));
-                    }
-                    return sBuilder.ToString();
-                }
+                var fileExt = Path.GetExtension(filePaths[i]).ToLowerInvariant();
+                if (exts.Contains(fileExt))
+                    selectedFiles.Add(filePaths[i]);
             }
+            // 保持“按文件顺序拼接内容”的原哈希语义，但不再把全部文件复制进 MemoryStream。
+            return QuarkUtility.ComputeFilesMD5(selectedFiles);
         }
         /// <summary>
         /// 生成文件的Md5
@@ -178,23 +163,7 @@ namespace Quark.Editor
         /// <returns>MD5</returns>
         public static string CreateFileMd5(string filePath)
         {
-            using (var ms = new MemoryStream())
-            {
-                using (var file = new FileStream(filePath, FileMode.Open, FileAccess.Read))
-                {
-                    file.CopyTo(ms);
-                }
-                using (var hash = MD5Cng.Create())
-                {
-                    byte[] data = hash.ComputeHash(ms.ToArray());
-                    var sBuilder = new StringBuilder();
-                    for (int i = 0; i < data.Length; i++)
-                    {
-                        sBuilder.Append(data[i].ToString("x2"));
-                    }
-                    return sBuilder.ToString();
-                }
-            }
+            return QuarkUtility.ComputeFileMD5(filePath);
         }
         /// <summary>
         /// 获取可以打包的资源

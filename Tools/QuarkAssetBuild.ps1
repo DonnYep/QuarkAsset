@@ -3,7 +3,7 @@
   QuarkAsset v2 一键打包脚本（Jenkins / 本地命令行通用）。
 
 .DESCRIPTION
-  调用 Unity 批处理执行 Quark.Editor.V2.QuarkAssetCI.Build。
+  调用 Unity 批处理执行 Quark.Editor.QuarkAssetCI.Build。
   构建配置来自工程里已提交的 Assets/QuarkAsset/QuarkAssetData/QuarkAssetSettings.asset，
   本脚本只做“命令行覆盖”，不会把覆盖值写回配置资产。
 
@@ -62,7 +62,7 @@ $unityArgs = @(
     '-nographics',
     '-quit',
     '-projectPath', $ProjectPath,
-    '-executeMethod', 'Quark.Editor.V2.QuarkAssetCI.Build',
+    '-executeMethod', 'Quark.Editor.QuarkAssetCI.Build',
     '-logFile', $LogFile
 )
 if ($Target) { $unityArgs += @('-quarkTarget', $Target) }

@@ -21,7 +21,7 @@ ARGS=(
   -nographics
   -quit
   -projectPath "$PROJECT_PATH"
-  -executeMethod Quark.Editor.V2.QuarkAssetCI.Build
+  -executeMethod Quark.Editor.QuarkAssetCI.Build
   -logFile "$LOG_FILE"
 )
 [[ -n "${TARGET:-}" ]] && ARGS+=(-quarkTarget "$TARGET")
