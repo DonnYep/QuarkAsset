@@ -73,3 +73,4 @@ crashlytics-build.properties
 # QuarkAsset v2 play-mode dataset (regenerated on demand)
 /Assets/QuarkAssetData/PlayMode/
 /Assets/QuarkAsset/QuarkAssetData/PlayMode/
+.vscode
