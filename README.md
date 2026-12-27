@@ -31,7 +31,7 @@ QuarkAsset 分为三层核心模块，另有独立的示例目录：
         ▼
 [Runtime]
   QuarkLauncher / QuarkResources
-    ├─ 启动：Launch* → QuarkDataProxy + Loader
+    ├─ 启动：LaunchAsync / Launch → QuarkDataProxy + Loader
     ├─ 加载：QuarkLoadModeProvider → Loader → 任务 / 调度器 → QuarkOperationHandle<T>
     └─ 更新：QuarkUpdateManager → QuarkUpdatePlan → QuarkDownloader → Install
         │ 使用
@@ -76,7 +76,7 @@ Assets/QuarkAssetData/
 | 流程 | 路径 |
 | --- | --- |
 | **构建** | `QuarkAssetSettings` + `Groups` → `QuarkAssetBuilder` → `BuildPipeline.BuildAssetBundles` → Local（StreamingAssets）/ Remote 包体 + `QuarkManifest.json` / `.hash`；Play Mode 的 Dataset 由同一份分组配置生成 |
-| **启动** | `QuarkLauncher`（StreamingAssets / PersistentDataPath / RemoteUpdate / AssetDatabase）→ `QuarkResources.Launch*` → `QuarkDataProxy` + 对应 Loader |
+| **启动** | `QuarkResources.LaunchAsync`（本地 / 远端更新后启动）→ `QuarkDataProxy` + 对应 Loader；`QuarkLauncher` 是 Inspector 适配层 |
 | **加载** | `QuarkResources.LoadXxxAsync` → `QuarkOperationHandle<T>`；`QuarkLoadModeProvider` 按当前模式分派到 AssetBundle / AssetDatabase Loader，任务由 `QuarkBatchLoadScheduler` 轮询推进并共享在途 Bundle |
 | **更新** | `QuarkUpdateManager` → 比较本地 / 远端清单生成 `QuarkUpdatePlan` → `QuarkDownloader` 下载并校验 → `QuarkManifestIO` 安装本地清单 → 按 persistent / streaming 混合根启动 |
 
@@ -85,7 +85,7 @@ Assets/QuarkAssetData/
 - **单一运行时入口**：`QuarkResources` 是公共门面；`QuarkLoadModeProvider` 负责模式分派，两个 Loader 使用一致的 Address、Bundle 依赖和引用计数语义。
 - **句柄拥有引用**：资源、场景、批量与预加载的异步入口都返回 `QuarkOperationHandle<T>`；成功句柄在 `Release()` 时归还引用，场景需先卸载再释放场景句柄。
 - **共享 Bundle 加载**：同一 Bundle 的异步加载由 `QuarkBatchLoadScheduler` / `BundleLoadState` 合并，批量任务、单资源任务与场景任务共用；整个调度器只挂一个 Update 驱动。
-- **双根路径**：显式传入 persistent / streaming 两个根时，Remote 包从 persistent 读取、Local 包从 streaming 读取；单根旧入口保持全部从该根读取的语义。
+- **双根路径**：Remote 包固定从已安装根（persistent）读取，Local 包固定从随包根（streaming）读取；两个根默认与构建工具的输出目录一致。
 - **编辑器与运行时解耦**：构建配置只存在于 `Assets/QuarkAssetData/`；运行时消费清单或 Dataset，不读取 Settings / Group 资产。
 
 ## 安装
@@ -101,7 +101,7 @@ Assets/QuarkAssetData/
 3. 在 **Asset Groups** 页签新建分组，把资源拖到右侧列表；设置 Address。
 4. 在 **Build** 页签配置版本、平台、压缩、输出路径后点 **Build**。
 5. 在 **Play Mode** 页签选择调试方式（Asset Database / Local Bundles / Remote Update）并进入播放。
-6. 实际运行时，在场景物体上挂 **`QuarkLauncher`** 组件并配置启动方式即可。
+6. 实际运行时，在启动脚本里调用 **`QuarkResources.LaunchAsync()`**（或传入远端地址进行热更新）；也可以挂 **`QuarkLauncher`** 组件在 Inspector 中配置。
 
 ## 编辑器
 
@@ -124,9 +124,85 @@ Play Mode 的宿主类型是 `QuarkPlayModeHost`（只在 Editor 下编译，`#i
 
 ## 运行时启动
 
-### 默认方式：`QuarkLauncher`
+### 直接调用（推荐）
 
-给任意场景物体添加 `QuarkLauncher`，在 Inspector 中设置：
+`QuarkResources.LaunchAsync` 是统一启动入口，目录默认与构建工具一致，明文清单、无远端时也可以直接启动：
+
+```csharp
+using System.Collections;
+using Quark;
+using UnityEngine;
+
+IEnumerator Start()
+{
+    // 零配置：有已安装版本（persistentDataPath/QuarkAsset）用已安装版本，
+    // 否则用随包版本（streamingAssetsPath/QuarkAsset）。
+    var launch = QuarkResources.LaunchAsync();
+    yield return launch;
+    if (!launch.IsSucceeded)
+    {
+        Debug.LogError("[QuarkAsset] 启动失败：" + launch.Error);
+        yield break;
+    }
+
+    var texture = QuarkResources.LoadAsset<Texture2D>("ui/icons/logo");
+}
+```
+
+需要热更新时只多传一个远端根地址：
+
+```csharp
+// 先检查 → 下载校验 → 安装清单 → 启动；更新失败默认回退到随包版本。
+var launch = QuarkResources.LaunchAsync("https://cdn.example.com/quark/Android");
+yield return launch;
+if (!launch.IsSucceeded)
+    Debug.LogError("[QuarkAsset] 启动失败：" + launch.Error);
+```
+
+常用调用一览：
+
+| 需求 | 调用 |
+| --- | --- |
+| 本地零配置启动 | `QuarkResources.LaunchAsync()` |
+| 远端热更新后启动 | `QuarkResources.LaunchAsync(remoteUrl)` |
+| 清单加密 | `QuarkResources.LaunchAsync(remoteUrl, aesKey)`，本地则用 `LaunchAsync(aesKey: "...")` |
+| Bundle 偏移加密 | `QuarkResources.LaunchAsync(remoteUrl, aesKey, encryptionOffset)` |
+| 关闭更新失败回退 | `QuarkResources.LaunchAsync(remoteUrl, fallbackToStreaming: false)` |
+| 自定义目录、强制读取随包 / 已安装清单 | `QuarkResources.LaunchAsync(new QuarkLaunchOptions { ... })` |
+| 清单已经加载好 | `QuarkResources.Launch(manifest)` |
+| 编辑器不打包直接加载 | `QuarkResources.LaunchEditorAsync(dataset)`（仅 `UNITY_EDITOR`） |
+
+`QuarkLaunchOptions` 的全部字段都有默认值，只有与默认约定不同时才需要设置：
+
+| 字段 | 默认值 | 说明 |
+| --- | --- | --- |
+| `Source` | `Auto` | 本地启动读取哪份清单：`Auto` 优先已安装、不可用时回退随包；`StreamingAssets` 只读随包；`PersistentDataPath` 只读已安装 |
+| `RemoteUrl` | 空 | 非空时先更新再启动，等价于 `LaunchAsync(remoteUrl, ...)` |
+| `AesKey` | 空 | 清单 AES 密钥；未加密留空 |
+| `EncryptionOffset` | 0 | AssetBundle 偏移加密值；未启用为 0 |
+| `StreamingRoot` | `streamingAssetsPath/QuarkAsset` | 随包清单与 Local 包体的根目录（完整路径） |
+| `PersistentRoot` | `persistentDataPath/QuarkAsset` | 已安装清单与 Remote 包体的根目录（完整路径） |
+| `FallbackToStreaming` | `true` | 更新失败时是否回退到随包版本 |
+
+行为说明：
+
+- **双根分流**：Local（`Remote=false`）包体始终从随包根读取；Remote（`Remote=true`）包体始终从已安装根读取。
+- **更新流程**：`LaunchAsync(remoteUrl)` 内部复用 `QuarkUpdateManager` 的检查、校验、下载与安装流程；只使用更新器的默认下载参数。需要自定义重试、超时、并发等高级参数时，继续直接使用 `QuarkUpdateManager`，安装完成后调用 `QuarkResources.Launch(manifest, ...)`。
+- **回退**：更新失败且 `FallbackToStreaming=true` 时记录警告并启动随包版本，句柄结果为成功；回退也失败时句柄失败，错误信息包含更新失败与回退失败两段原因。
+- **进度与结果**：句柄是 `QuarkOperationHandle<bool>`，支持 `yield return`、`await`、`.Task`、`Completed`，`Progress` 给出阶段进度，失败原因看 `Error`。也可以直接传回调：
+
+```csharp
+QuarkResources.LaunchAsync(
+    remoteUrl: "https://cdn.example.com/quark/Android",
+    onSuccess: () => Debug.Log("ready"),
+    onFailure: error => Debug.LogError(error));
+```
+
+- **重复启动**：同一时间只允许一次异步启动；启动中再次调用会得到失败的句柄。启动完成后再调用会先释放旧模式的 Bundle 与寻址信息，之前拿到的加载句柄随资源一起失效。
+
+### 可选：`QuarkLauncher` 组件
+
+不想写启动脚本时，给任意场景物体添加 `QuarkLauncher`，在 Inspector 中设置；它内部复用上述 `QuarkResources` 启动入口：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -138,7 +214,7 @@ Play Mode 的宿主类型是 `QuarkPlayModeHost`（只在 Editor 下编译，`#i
 | `fallbackToStreamingOnUpdateFailure` | 更新失败时回退到随包 StreamingAssets 版本 |
 | 下载参数 | retry / timeout / 并发数 / 本地 MD5 校验 / 清理过期包体 / 清理失败临时文件 |
 
-启动流程：`RemoteUpdate` 先由 `QuarkUpdateManager` 检查、校验、下载并安装清单；成功后 `QuarkLauncher` 用清单启动 `QuarkResources.LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, aesKey, offset)`。加载时 `Remote=true` 的 Bundle 来自 persistent 根，`Local` 的 Bundle 仍来自 StreamingAssets 根（显式传入 streaming 根时按此分流；旧单根启动方式保持原行为）。
+启动流程：`RemoteUpdate` 先由 `QuarkUpdateManager` 检查、校验、下载并安装清单；成功后用安装的清单调用 `QuarkResources.Launch(manifest, options)`。加载时 `Remote=true` 的 Bundle 来自 persistent 根，`Local` 的 Bundle 仍来自 StreamingAssets 根。
 
 事件与状态：
 
@@ -154,22 +230,6 @@ launcher.Launch();
 ```
 
 `launcher.IsReady` / `IsBusy` / `Error` / `LastUpdateError` / `Updater` 可查看状态。更新失败且开启回退时，会记录 `LastUpdateError` 并回退到 StreamingAssets 启动。
-
-### 手动启动
-
-```csharp
-using Quark;
-
-// 从随包清单启动，同时支持本地与远端已下载包体的混合根目录
-QuarkResources.LaunchAssetBundleModeFromPath(
-    streamingRoot, persistentRoot, streamingRoot,
-    () => Debug.Log("ready"), err => Debug.LogError(err), aesKey, 0);
-
-// 或直接放入已加载的清单
-QuarkResources.LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, aesKey, 0);
-```
-
-兼容的旧重载仍在：`LaunchAssetBundleMode(path, onSuccess, onFailure, aesKey, offset)`、`LaunchAssetBundleMode(manifest, persistentPath, ...)`、`LaunchAssetDatabaseMode(dataset, ...)`。
 
 ## 资源加载
 
@@ -372,7 +432,12 @@ updater.OnUpdateProgress += p => { };
 updater.OnUpdateCompleted += result =>
 {
     if (result.Success)
-        QuarkResources.LaunchAssetBundleMode(result.Manifest, persistentRoot, streamingRoot, aesKey, 0);
+        QuarkResources.Launch(result.Manifest, new QuarkLaunchOptions
+        {
+            StreamingRoot = streamingRoot,
+            PersistentRoot = persistentRoot,
+            AesKey = aesKey
+        });
 };
 updater.OnError += error => Debug.LogError(error);
 updater.CheckForUpdates();
@@ -418,6 +483,7 @@ Unity.exe -batchmode -nographics -quit -projectPath <project> `
 - 公共类型去掉了 `V2` 后缀，例如 `QuarkV2UpdateManager` → `QuarkUpdateManager`、`QuarkV2UpdateSettings` → `QuarkUpdateSettings`、`QuarkAssetSettingsV2` → `QuarkAssetSettings`、`QuarkAssetBuilderV2` → `QuarkAssetBuilder`、`QuarkAssetCI` 的命名空间为 `Quark.Editor.QuarkAssetCI`。
 - 移除了被统一实现取代的旧系统：V1 GlobalConfig / BuildConfig 及相应窗口、旧 V1 updater / downloader / manifest verifier、旧构建预设窗口。旧 V1 的文件夹扫描条目需要重新用分组（QuarkAssetGroup）组织。
 - 旧的同步资源加载 API（`QuarkResources.LoadAsset*` / `UnloadAsset` 等）保留；异步加载统一返回 `QuarkOperationHandle<T>`，回调重载仍在，但不再返回 `Coroutine`，已完成句柄的回调会立即触发。
+- 启动接口统一为 `QuarkResources.LaunchAsync`（本地 / 更新后启动）、`QuarkResources.Launch(manifest)`（已加载清单）与 `QuarkResources.LaunchEditorAsync(dataset)`（仅编辑器）。旧启动重载（`LaunchAssetBundleMode` 各版本、`LaunchAssetBundleModeFromPath`、`LaunchAssetDatabaseMode`、`SetAssetBundleModeManifest` / `SetAssetDatabaseModeDataset`）和合并清单 / 差异清单的运行时启动已删除；`QuarkResources.QuarkManifestRequester` 也已删除。
 - 配置只保留 `Assets/QuarkAssetData/QuarkAssetSettings.asset` 与 `Groups/*.asset`；旧的 V1 配置资产和构建 Profile 不再读取。
 
 ## 已知限制

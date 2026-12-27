@@ -1,167 +1,27 @@
-using Quark.Asset;
 using Quark.Loader;
-using Quark.Manifest;
 using System;
 using System.Collections.Generic;
-using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 namespace Quark
 {
+    /// <summary>
+    /// QuarkAsset 运行时统一入口：启动、资源加载、卸载与状态查询。
+    /// <para>启动通常只需要一句 <c>QuarkResources.LaunchAsync()</c>；
+    /// 需要远端热更新时使用 <c>QuarkResources.LaunchAsync(remoteUrl)</c>。
+    /// 启动参数与完整流程见 <see cref="QuarkLaunchOptions"/> 和 QuarkResources.Launch.cs。</para>
+    /// </summary>
     public static partial class QuarkResources
     {
-        static QuarkManifestRequester quarkManifestRequester;
         static QuarkLoadModeProvider quarkLoadModeProvider
             = new QuarkLoadModeProvider();
+        /// <summary>
+        /// 当前加载模式；由启动入口维护，启动前为 <see cref="QuarkLoadMode.None"/>。
+        /// </summary>
         public static QuarkLoadMode QuarkLoadMode
         {
             get { return QuarkDataProxy.QuarkAssetLoadMode; }
-            set { QuarkDataProxy.QuarkAssetLoadMode = value; }
-        }
-        /// <summary>
-        /// 文件清单获取器
-        /// </summary>
-        public static QuarkManifestRequester QuarkManifestRequester
-        {
-            get
-            {
-                if (quarkManifestRequester == null)
-                    quarkManifestRequester = new QuarkManifestRequester();
-                return quarkManifestRequester;
-            }
-        }
-        public static void LaunchAssetBundleMode(QuarkMergedManifest mergedManifest, string persistentPath, string diffPersistentPath, string manifestAesKey = "", ulong encryptionOffset = 0)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetBundle;
-            QuarkDataProxy.QuarkEncryptionOffset = encryptionOffset;
-            QuarkDataProxy.QuarkAesEncryptionKey = manifestAesKey;
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = string.Empty;
-            QuarkDataProxy.DiffPersistentPath = diffPersistentPath;
-            quarkLoadModeProvider.SetAssetBundleModeMergedManifest(mergedManifest);
-        }
-        public static void LaunchAssetBundleMode(QuarkManifest manifest, string persistentPath, QuarkManifest diffManifest, string diffPersistentPath, string manifestAesKey = "", ulong encryptionOffset = 0)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetBundle;
-            QuarkDataProxy.QuarkEncryptionOffset = encryptionOffset;
-            QuarkDataProxy.QuarkAesEncryptionKey = manifestAesKey;
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = string.Empty;
-            QuarkDataProxy.DiffPersistentPath = diffPersistentPath;
-            QuarkUtility.Manifest.MergeManifest(manifest, diffManifest, out var mergeManifest);
-            quarkLoadModeProvider.SetAssetBundleModeMergedManifest(mergeManifest);
-        }
-        /// <summary>
-        /// launch quark assetBundle mode, local file only!
-        /// </summary>
-        /// <param name="persistentPath">directory path</param>
-        /// <param name="manifestAesKey">ase key for manifest file</param>
-        /// <param name="encryptionOffset">bundle encryption offset</param>
-        public static void LaunchAssetBundleMode(string persistentPath, Action onSuccess, Action<string> onFailure, string manifestAesKey = "", ulong encryptionOffset = 0)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetBundle;
-            QuarkDataProxy.QuarkEncryptionOffset = encryptionOffset;
-            QuarkDataProxy.QuarkAesEncryptionKey = manifestAesKey;
-            var aesKeyBytes = QuarkUtility.GenerateBytesAESKey(manifestAesKey);
-            string uri = string.Empty;
-            uri = QuarkUtility.PlatformPerfix + Path.Combine(persistentPath, QuarkConstant.MANIFEST_NAME);
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = string.Empty;
-            QuarkManifestRequester.AddTask(uri, aesKeyBytes, (manifest) =>
-            {
-                quarkLoadModeProvider.SetAssetBundleModeManifest(manifest);
-                onSuccess?.Invoke();
-            },
-            (error) =>
-            {
-                onFailure?.Invoke(error);
-            });
-            QuarkManifestRequester.StartRequestManifest();
-        }
-        /// <summary>
-        /// launch quark assetBundle mode, local file only!
-        /// </summary>
-        /// <param name="manifest">quark manifest</param>
-        /// <param name="persistentPath">directory path</param>
-        /// <param name="manifestAesKey">ase key for manifest file</param>
-        /// <param name="encryptionOffset">bundle encryption offset</param>
-        public static void LaunchAssetBundleMode(QuarkManifest manifest, string persistentPath, string manifestAesKey = "", ulong encryptionOffset = 0)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetBundle;
-            QuarkDataProxy.QuarkEncryptionOffset = encryptionOffset;
-            QuarkDataProxy.QuarkAesEncryptionKey = manifestAesKey;
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = string.Empty;
-            quarkLoadModeProvider.SetAssetBundleModeManifest(manifest);
-        }
-        /// <summary>
-        /// 使用已加载的清单启动 AssetBundle 模式，并显式区分随包与热更根目录。
-        /// <para>清单中 Remote=true 的 Bundle 从 persistentPath 加载，其余从 streamingPath 加载。</para>
-        /// </summary>
-        public static void LaunchAssetBundleMode(QuarkManifest manifest, string persistentPath, string streamingPath, string manifestAesKey, ulong encryptionOffset)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetBundle;
-            QuarkDataProxy.QuarkEncryptionOffset = encryptionOffset;
-            QuarkDataProxy.QuarkAesEncryptionKey = manifestAesKey;
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = streamingPath;
-            QuarkDataProxy.DiffPersistentPath = string.Empty;
-            quarkLoadModeProvider.SetAssetBundleModeManifest(manifest);
-        }
-        /// <summary>
-        /// 从指定目录读取清单后启动 AssetBundle 模式；
-        /// 清单目录与 Bundle 的持久化 / 随包根可以不同（用于统一热更启动流程）。
-        /// </summary>
-        public static void LaunchAssetBundleModeFromPath(string manifestRoot, string persistentPath, string streamingPath, Action onSuccess, Action<string> onFailure, string manifestAesKey = "", ulong encryptionOffset = 0)
-        {
-            var aesKeyBytes = QuarkUtility.GenerateBytesAESKey(manifestAesKey);
-            string uri = QuarkUtility.PlatformPerfix + Path.Combine(manifestRoot, QuarkConstant.MANIFEST_NAME);
-            QuarkManifestRequester.AddTask(uri, aesKeyBytes, manifest =>
-            {
-                LaunchAssetBundleMode(manifest, persistentPath, streamingPath, manifestAesKey, encryptionOffset);
-                onSuccess?.Invoke();
-            }, error =>
-            {
-                onFailure?.Invoke(error);
-            });
-            QuarkManifestRequester.StartRequestManifest();
-        }
-        /// <summary>
-        /// launch quark assetDatabase mode, editor only!
-        /// </summary>
-        /// <param name="quarkDataset">dataset</param>
-        public static void LaunchAssetDatabaseMode(QuarkDataset quarkDataset, Action onSuccess, Action<string> onFailure)
-        {
-            QuarkLoadMode = QuarkLoadMode.AssetDatabase;
-            if (quarkDataset == null)
-            {
-                onFailure?.Invoke("quarkDataset is null !");
-                return;
-            }
-            SetAssetDatabaseModeDataset(quarkDataset);
-            onSuccess?.Invoke();
-        }
-        /// <summary>
-        /// 设置Manifest；
-        /// 用于assetbundle模式；
-        /// </summary>
-        /// <param name="manifest">Manifest文件</param>
-        /// <param name="persistentPath">local persistent path</param>
-        public static void SetAssetBundleModeManifest(QuarkManifest manifest, string persistentPath)
-        {
-            QuarkDataProxy.PersistentPath = persistentPath;
-            QuarkDataProxy.StreamingPath = string.Empty;
-            quarkLoadModeProvider.SetAssetBundleModeManifest(manifest);
-        }
-        /// <summary>
-        /// 用于Editor开发模式；
-        /// 对QuarkAssetDataset进行编码
-        /// </summary>
-        /// <param name="dataset">QuarkAssetDataset对象</param>
-        public static void SetAssetDatabaseModeDataset(QuarkDataset dataset)
-        {
-            quarkLoadModeProvider.SetAssetDatabaseModeDataset(dataset);
         }
         public static string GetBuildVersion()
         {

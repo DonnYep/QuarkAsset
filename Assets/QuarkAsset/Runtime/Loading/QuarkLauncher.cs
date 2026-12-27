@@ -97,20 +97,39 @@ namespace Quark
             switch (launchMode)
             {
                 case LaunchMode.AssetDatabase:
-                    QuarkResources.LaunchAssetDatabaseMode(assetDatabaseDataset, HandleLaunchSuccess, HandleLaunchFailure);
+#if UNITY_EDITOR
+                    QuarkResources.LaunchEditorAsync(assetDatabaseDataset, HandleLaunchSuccess, HandleLaunchFailure);
+#else
+                    HandleLaunchFailure("AssetDatabase 模式只能在编辑器中运行");
+#endif
                     break;
                 case LaunchMode.PersistentDataPath:
-                    QuarkResources.LaunchAssetBundleModeFromPath(PersistentRoot, PersistentRoot, StreamingRoot,
-                        HandleLaunchSuccess, HandleLaunchFailure, manifestAesKey, encryptionOffset);
+                    QuarkResources.LaunchAsync(CreateLaunchOptions(QuarkLaunchSource.PersistentDataPath),
+                        HandleLaunchSuccess, HandleLaunchFailure);
                     break;
                 case LaunchMode.RemoteUpdate:
                     StartRemoteUpdate();
                     break;
                 default:
-                    QuarkResources.LaunchAssetBundleModeFromPath(StreamingRoot, PersistentRoot, StreamingRoot,
-                        HandleLaunchSuccess, HandleLaunchFailure, manifestAesKey, encryptionOffset);
+                    QuarkResources.LaunchAsync(CreateLaunchOptions(QuarkLaunchSource.StreamingAssets),
+                        HandleLaunchSuccess, HandleLaunchFailure);
                     break;
             }
+        }
+
+        /// <summary>
+        /// 用 Inspector 中的路径、密钥与偏移构建 QuarkResources 的启动参数。
+        /// </summary>
+        QuarkLaunchOptions CreateLaunchOptions(QuarkLaunchSource source)
+        {
+            return new QuarkLaunchOptions
+            {
+                Source = source,
+                StreamingRoot = StreamingRoot,
+                PersistentRoot = PersistentRoot,
+                AesKey = manifestAesKey ?? string.Empty,
+                EncryptionOffset = encryptionOffset
+            };
         }
 
         /// <summary>用当前字段构建一份运行时更新配置。</summary>
@@ -183,8 +202,15 @@ namespace Quark
                 return;
             }
             // Remote=true 的包从 PersistentRoot 加载；随包 Local 的包继续从 StreamingRoot 加载。
-            QuarkResources.LaunchAssetBundleMode(manifest, PersistentRoot, StreamingRoot, manifestAesKey, encryptionOffset);
-            HandleLaunchSuccess();
+            try
+            {
+                QuarkResources.Launch(manifest, CreateLaunchOptions(QuarkLaunchSource.Auto));
+                HandleLaunchSuccess();
+            }
+            catch (Exception e)
+            {
+                HandleLaunchFailure(e.Message);
+            }
         }
 
         void HandleUpdateFailure(string error)
@@ -193,10 +219,9 @@ namespace Quark
             if (fallbackToStreamingOnUpdateFailure)
             {
                 Debug.LogWarning("[QuarkAsset] 更新失败，回退到 StreamingAssets 本地版本：" + lastUpdateError);
-                QuarkResources.LaunchAssetBundleModeFromPath(StreamingRoot, PersistentRoot, StreamingRoot,
+                QuarkResources.LaunchAsync(CreateLaunchOptions(QuarkLaunchSource.StreamingAssets),
                     HandleLaunchSuccess,
-                    fallbackError => HandleLaunchFailure("更新失败：" + lastUpdateError + "；回退启动失败：" + fallbackError),
-                    manifestAesKey, encryptionOffset);
+                    fallbackError => HandleLaunchFailure("更新失败：" + lastUpdateError + "；回退启动失败：" + fallbackError));
                 return;
             }
             HandleLaunchFailure(lastUpdateError);

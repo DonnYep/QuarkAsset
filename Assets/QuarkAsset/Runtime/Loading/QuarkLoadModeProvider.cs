@@ -20,10 +20,6 @@ namespace Quark.Loader
             quarkLoaderDict[QuarkLoadMode.AssetDatabase] = assetDatabaseLoader;
             quarkLoaderDict[QuarkLoadMode.AssetBundle] = assetBundleLoader;
         }
-        internal void SetAssetBundleModeMergedManifest(QuarkMergedManifest mergedManifest)
-        {
-            assetBundleLoader.SetMergedManifest(mergedManifest);
-        }
         /// <summary>
         /// 设置Manifest；
         /// 用于assetbundle模式；

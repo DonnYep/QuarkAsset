@@ -125,7 +125,7 @@ namespace Quark
                 return;
             }
             QuarkUtility.LogInfo("[Quark] 以 AssetDatabase 模式启动（不打包）");
-            QuarkResources.LaunchAssetDatabaseMode(dataset, () =>
+            QuarkResources.LaunchEditorAsync(dataset, () =>
             {
                 QuarkUtility.LogInfo("[Quark] AssetDatabase 模式启动完成");
             }, error =>
@@ -138,13 +138,21 @@ namespace Quark
         {
             var path = Path.Combine(Application.streamingAssetsPath, streamingRelativePath ?? string.Empty);
             QuarkUtility.LogInfo("[Quark] 以 LocalBundles 模式启动：" + path);
-            QuarkResources.LaunchAssetBundleMode(path, () =>
+            var options = new QuarkLaunchOptions
+            {
+                Source = QuarkLaunchSource.StreamingAssets,
+                StreamingRoot = path,
+                // Play Mode 只查看这份本地构建产物：Remote 标记的 Bundle 也从同一目录读取。
+                PersistentRoot = path,
+                AesKey = aesKey ?? string.Empty
+            };
+            QuarkResources.LaunchAsync(options, () =>
             {
                 QuarkUtility.LogInfo("[Quark] LocalBundles 模式启动完成");
             }, error =>
             {
                 QuarkUtility.LogError("[Quark] LocalBundles 模式启动失败：" + error + "（确认已执行过 Build，且 StreamingAssets 子目录正确）");
-            }, aesKey, 0);
+            });
         }
 
         void StartRemoteUpdate()
@@ -205,8 +213,20 @@ namespace Quark
                 return;
             }
             QuarkUtility.LogInfo("[Quark] 加载本地清单：" + persistentRoot + "，随包目录：" + streamingRoot);
-            QuarkResources.LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, aesKey, 0);
-            QuarkUtility.LogInfo("[Quark] 持久化目录加载完成");
+            try
+            {
+                QuarkResources.Launch(manifest, new QuarkLaunchOptions
+                {
+                    StreamingRoot = streamingRoot,
+                    PersistentRoot = persistentRoot,
+                    AesKey = aesKey ?? string.Empty
+                });
+                QuarkUtility.LogInfo("[Quark] 持久化目录加载完成");
+            }
+            catch (Exception e)
+            {
+                QuarkUtility.LogError("[Quark] 持久化目录启动失败：" + e.Message);
+            }
         }
 
         string GetStreamingRoot()

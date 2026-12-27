@@ -31,7 +31,7 @@ The logical dependency direction is **`Editor → Runtime → Common`**: Editor 
         ▼
 [Runtime]
   QuarkLauncher / QuarkResources
-    ├─ Boot: Launch* → QuarkDataProxy + Loader
+    ├─ Boot: LaunchAsync / Launch → QuarkDataProxy + Loader
     ├─ Load: QuarkLoadModeProvider → Loader → tasks/scheduler → QuarkOperationHandle<T>
     └─ Update: QuarkUpdateManager → QuarkUpdatePlan → QuarkDownloader → Install
         │ uses
@@ -76,7 +76,7 @@ Assets/QuarkAssetData/
 | Flow | Path |
 | --- | --- |
 | **Build** | `QuarkAssetSettings` + `Groups` → `QuarkAssetBuilder` → `BuildPipeline.BuildAssetBundles` → Local (StreamingAssets) / Remote bundles + `QuarkManifest.json` / `.hash`; the Play Mode Dataset is generated from the same group configuration |
-| **Boot** | `QuarkLauncher` (StreamingAssets / PersistentDataPath / RemoteUpdate / AssetDatabase) → `QuarkResources.Launch*` → `QuarkDataProxy` + the selected Loader |
+| **Boot** | `QuarkResources.LaunchAsync` (local or after a remote update) → `QuarkDataProxy` + the selected Loader; `QuarkLauncher` is an optional Inspector adapter |
 | **Load** | `QuarkResources.LoadXxxAsync` → `QuarkOperationHandle<T>`; `QuarkLoadModeProvider` dispatches to the AssetBundle or AssetDatabase Loader by current mode; `QuarkBatchLoadScheduler` polls tasks and shares in-flight bundle loads |
 | **Update** | `QuarkUpdateManager` → compare local / remote manifests into `QuarkUpdatePlan` → `QuarkDownloader` downloads and verifies → `QuarkManifestIO` installs the local manifest → boot with persistent / streaming mixed roots |
 
@@ -85,7 +85,7 @@ Assets/QuarkAssetData/
 - **Single runtime facade**: `QuarkResources` is the public entry point; `QuarkLoadModeProvider` selects the mode, and both loaders follow the same Address, bundle dependency and reference-count semantics.
 - **Handles own references**: resource, scene, batch and preload async APIs all return `QuarkOperationHandle<T>`; successful handles release their references through `Release()`, and scene handles must be released after the scene is unloaded.
 - **Shared bundle loading**: in-flight loads for the same bundle are merged by `QuarkBatchLoadScheduler` / `BundleLoadState` across batch, single-asset and scene tasks; the scheduler is advanced by a single Update driver.
-- **Two roots**: when persistent and streaming roots are both explicit, Remote bundles load from persistent and Local bundles from streaming; the legacy single-root entry keeps loading everything from that root.
+- **Two roots**: Remote bundles always load from the installed root (persistent); Local bundles always load from the built-in root (streaming). Both default to the paths written by the build tools.
 - **Editor / runtime decoupling**: build configuration exists only under `Assets/QuarkAssetData/`; Runtime consumes manifests or Datasets, not Settings / Group assets.
 
 ## Install
@@ -100,35 +100,96 @@ Assets/QuarkAssetData/
 2. In **Asset Groups**, create a group, drag assets in and set their Address.
 3. In **Build**, set version, target, compression and output paths, then build.
 4. For editor debugging, use **Play Mode** (Asset Database / Local Bundles / Remote Update).
-5. For runtime, add the **QuarkLauncher** component and configure its launch mode.
+5. For runtime, call **`QuarkResources.LaunchAsync()`** from a bootstrap script (pass a remote URL to update first); alternatively add the **QuarkLauncher** component and configure it in the Inspector.
 
 ## Runtime
 
-### QuarkLauncher
+### Direct launch (recommended)
 
-`QuarkLauncher` fields:
+`QuarkResources.LaunchAsync` is the single launch entry point. Defaults match the build output, so a plain-text local build needs no configuration:
+
+```csharp
+using System.Collections;
+using Quark;
+using UnityEngine;
+
+IEnumerator Start()
+{
+    // Zero config: prefer the installed version (persistentDataPath/QuarkAsset),
+    // otherwise fall back to the built-in version (streamingAssetsPath/QuarkAsset).
+    var launch = QuarkResources.LaunchAsync();
+    yield return launch;
+    if (!launch.IsSucceeded)
+    {
+        Debug.LogError("[QuarkAsset] launch failed: " + launch.Error);
+        yield break;
+    }
+
+    var texture = QuarkResources.LoadAsset<Texture2D>("ui/icons/logo");
+}
+```
+
+For remote updates, just pass the remote root:
+
+```csharp
+// Check → download & verify → install the manifest → launch.
+// Update failures fall back to the built-in version by default.
+var launch = QuarkResources.LaunchAsync("https://cdn.example.com/quark/Android");
+yield return launch;
+if (!launch.IsSucceeded)
+    Debug.LogError("[QuarkAsset] launch failed: " + launch.Error);
+```
+
+Common calls:
+
+| Need | Call |
+| --- | --- |
+| Zero-config local launch | `QuarkResources.LaunchAsync()` |
+| Remote update, then launch | `QuarkResources.LaunchAsync(remoteUrl)` |
+| Encrypted manifest | `QuarkResources.LaunchAsync(remoteUrl, aesKey)`, or `LaunchAsync(aesKey: "...")` locally |
+| Offset-encrypted bundles | `QuarkResources.LaunchAsync(remoteUrl, aesKey, encryptionOffset)` |
+| Disable fallback on update failure | `QuarkResources.LaunchAsync(remoteUrl, fallbackToStreaming: false)` |
+| Custom roots or force built-in / installed | `QuarkResources.LaunchAsync(new QuarkLaunchOptions { ... })` |
+| Manifest already loaded | `QuarkResources.Launch(manifest)` |
+| Editor-only AssetDatabase launch | `QuarkResources.LaunchEditorAsync(dataset)` (`UNITY_EDITOR` only) |
+
+`QuarkLaunchOptions` defaults:
+
+| Field | Default | Meaning |
+| --- | --- | --- |
+| `Source` | `Auto` | Local manifest source: `Auto` prefers the installed manifest and falls back to built-in; `StreamingAssets` forces built-in; `PersistentDataPath` forces installed |
+| `RemoteUrl` | empty | Non-empty runs the remote update before launching (same as `LaunchAsync(remoteUrl, ...)`) |
+| `AesKey` | empty | Manifest AES key; empty for plain-text manifests |
+| `EncryptionOffset` | 0 | AssetBundle offset encryption; 0 when unused |
+| `StreamingRoot` | `streamingAssetsPath/QuarkAsset` | Full path of the built-in manifest and Local bundles |
+| `PersistentRoot` | `persistentDataPath/QuarkAsset` | Full path of the installed manifest and Remote bundles |
+| `FallbackToStreaming` | `true` | Fall back to the built-in version when an update fails |
+
+Behavior:
+
+- **Two roots**: Local (`Remote=false`) bundles always come from the streaming root; Remote (`Remote=true`) bundles always come from the persistent root.
+- **Updates**: `LaunchAsync(remoteUrl)` reuses `QuarkUpdateManager`'s check, verify, download and install flow with its default download settings. For custom retries, timeouts, concurrency and similar advanced options, use `QuarkUpdateManager` directly and finish with `QuarkResources.Launch(manifest, ...)`.
+- **Fallback**: if the update fails and `FallbackToStreaming=true`, a warning is logged and the built-in version is launched, so the handle succeeds. If that fallback also fails, the handle fails with both reasons in `Error`.
+- **Result**: the returned `QuarkOperationHandle<bool>` supports `yield return`, `await`, `.Task` and `Completed`; `Progress` exposes phase progress and `Error` explains failures. Optional callbacks are available too:
+
+```csharp
+QuarkResources.LaunchAsync(
+    remoteUrl: "https://cdn.example.com/quark/Android",
+    onSuccess: () => Debug.Log("ready"),
+    onFailure: error => Debug.LogError(error));
+```
+
+- **Relaunching**: only one async launch may run at a time; another call while launching returns a failed handle. Calling again after completion first releases the previous mode's bundles and lookup tables, so existing load handles become invalid.
+
+### Optional: `QuarkLauncher` component
+
+If you prefer Inspector configuration, add `QuarkLauncher` to a GameObject; it delegates to the same `QuarkResources` launch entry points. Fields:
 
 - `launchMode`: `StreamingAssets`, `PersistentDataPath`, `RemoteUpdate`, or editor-only `AssetDatabase`.
 - `autoStart`, `streamingRelativePath`, `persistentRelativePath`, `manifestAesKey`, `encryptionOffset`.
 - `remoteUrl`, `fallbackToStreamingOnUpdateFailure` and download/verification options.
 
-`RemoteUpdate` runs `QuarkUpdateManager` first, installs the local catalog, then calls:
-
-```csharp
-QuarkResources.LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, aesKey, offset);
-```
-
-Remote bundles are read from the persistent root; Local bundles still come from StreamingAssets when both roots are explicit. Events: `OnCheckProgress`, `OnUpdateProgress`, `OnReady`, `OnError`. State: `IsReady`, `IsBusy`, `Error`, `LastUpdateError`, `Updater`.
-
-Manual start:
-
-```csharp
-using Quark;
-
-QuarkResources.LaunchAssetBundleModeFromPath(
-    streamingRoot, persistentRoot, streamingRoot,
-    () => Debug.Log("ready"), err => Debug.LogError(err), aesKey, 0);
-```
+`RemoteUpdate` runs `QuarkUpdateManager` first, installs the local catalog, then calls `QuarkResources.Launch(manifest, options)`. Remote bundles are read from the persistent root; Local bundles still come from StreamingAssets. Events: `OnCheckProgress`, `OnUpdateProgress`, `OnReady`, `OnError`. State: `IsReady`, `IsBusy`, `Error`, `LastUpdateError`, `Updater`.
 
 ### Loading
 
@@ -262,6 +323,7 @@ Exit codes: 0 success, 1 config/argument error, 2 missing target module, 3 build
 - Public `V2` suffixes are removed: `QuarkV2UpdateManager` → `QuarkUpdateManager`, `QuarkAssetSettingsV2` → `QuarkAssetSettings`, `QuarkAssetBuilderV2` → `QuarkAssetBuilder`, etc.
 - Removed superseded systems: V1 GlobalConfig/BuildConfig windows, old V1 updater/downloader/verifier and build profiles. Old folder-scanned entries must be added to groups.
 - Synchronous loading APIs such as `QuarkResources.LoadAsset*` and `UnloadAsset` remain. Async loading returns `QuarkOperationHandle<T>` instead of `Coroutine`; callback overloads remain, and callbacks for already-completed handles fire immediately.
+- Launching is consolidated into `QuarkResources.LaunchAsync` (local or after a remote update), `QuarkResources.Launch(manifest)` and editor-only `QuarkResources.LaunchEditorAsync(dataset)`. The previous launch overloads (`LaunchAssetBundleMode*`, `LaunchAssetBundleModeFromPath`, `LaunchAssetDatabaseMode`, `SetAssetBundleModeManifest` / `SetAssetDatabaseModeDataset`), merged/diff-manifest runtime startup and `QuarkResources.QuarkManifestRequester` were removed.
 - Only `Assets/QuarkAssetData/QuarkAssetSettings.asset` and `Groups/*.asset` are read as configuration.
 
 See [Docs/QuarkAsset.md](Docs/QuarkAsset.md) for architecture and implementation details.

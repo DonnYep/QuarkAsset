@@ -54,21 +54,24 @@ Assets/QuarkAsset/
 
 ## 4. 运行时加载
 
-### 4.1 入口和根路径
+### 4.1 启动入口和根路径
 
 `QuarkResources` 是统一入口，内部由 `QuarkLoadModeProvider` 按当前模式分派到：
 
 - `QuarkAssetBundleLoader`（AssetBundle）
 - `QuarkAssetDatabaseLoader`（Editor 调试）
 
-启动重载：
+启动接口（旧 `LaunchAssetBundleMode*` / `LaunchAssetBundleModeFromPath` / `LaunchAssetDatabaseMode` 及 `Set*` 重载已删除）：
 
-- `LaunchAssetBundleMode(path, onSuccess, onFailure, aesKey, offset)`：从指定目录读取清单，所有 Bundle 使用该目录。
-- `LaunchAssetBundleMode(manifest, persistentPath, streamingPath, aesKey, offset)`：清单显式指定两个 Bundle 根。`Remote=true` 的包从 `persistentPath` 加载，其余从 `streamingPath` 加载。
-- `LaunchAssetBundleModeFromPath(manifestRoot, persistentPath, streamingPath, onSuccess, onFailure, ...)`：先从 `manifestRoot` 读取清单，再按上一条规则启动。`QuarkLauncher` 的本地 / 回退启动走这条路径。
-- `LaunchAssetDatabaseMode(dataset, ...)`：Editor 调试用，dataset 由 Play Mode 页签从分组生成。
+- `QuarkResources.LaunchAsync(string remoteUrl = null, string aesKey = null, ulong encryptionOffset = 0, bool fallbackToStreaming = true, Action onSuccess = null, Action<string> onFailure = null)`：最常用入口。返回 `QuarkOperationHandle<bool>`，支持 `yield return` / `await` / `.Task` / `Completed`。
+  - `remoteUrl` 为空：本地启动。默认先读 `persistentDataPath/QuarkAsset/QuarkManifest.json`；不存在或不可用时用 `streamingAssetsPath/QuarkAsset/QuarkManifest.json`。
+  - `remoteUrl` 非空：先用 `QuarkUpdateManager` 检查、下载并安装清单，再启动已安装版本；失败时默认回退到随包清单（日志记录警告，句柄仍为成功）。只使用更新器默认下载参数。
+  - 重复启动先清空两种 Loader 的 Bundle / 寻址信息；同一时间只允许一次异步启动。
+- `QuarkResources.LaunchAsync(QuarkLaunchOptions options, Action onSuccess = null, Action<string> onFailure = null)`：完整参数入口。`Source` 可选 `Auto` / `StreamingAssets` / `PersistentDataPath`；可覆盖 `StreamingRoot` / `PersistentRoot`、AES 密钥、加密偏移、`RemoteUrl` 与 `FallbackToStreaming`。所有字段有默认值，默认根目录与构建工具输出一致（`QuarkAsset`）。
+- `QuarkResources.Launch(QuarkManifest manifest, QuarkLaunchOptions options = null)`：清单已经加载好时同步启动。只使用根目录、密钥与偏移；`RemoteUrl` 必须为空，`Source` 不生效。Local（`Remote=false`）包体从随包根读取，Remote（`Remote=true`）包体从已安装根读取。
+- `QuarkResources.LaunchEditorAsync(QuarkDataset dataset, ...)`：`#if UNITY_EDITOR`；不打包，直接用 Play Mode 页签生成的 Dataset 加载工程资源。初始化同步完成，句柄立即完成。启动后 `QuarkDataProxy.QuarkAssetDataset` 会被设置，`GetBuildVersion()` 可正确返回 `AssetDataset`。
 
-`QuarkDataProxy` 保存 PersistentPath、StreamingPath、DiffPersistentPath、AES 密钥与偏移。只有显式设置 StreamingPath 时才按 Remote 标记分流；旧单根启动清空 StreamingPath，保持旧语义。
+`QuarkDataProxy` 保存 PersistentPath、StreamingPath、AES 密钥与偏移。启动时始终同时设置两个根，并按清单的 `Remote` 标记分流；`DiffPersistentPath` 与合并清单运行时启动已随旧接口一起删除（编辑器版本工具与 `QuarkUtility.Manifest` 的合并 / 比较工具保留）。AES 密钥设置为空时现在会真正清空密钥字节与 `DefaultManifestAesKey`，不会沿用上次启动的密钥。
 
 ### 4.2 寻址与 loadName
 
@@ -136,7 +139,7 @@ v2 构建把 Address 写入 `addressableNames`，所以包内资产名就是 Add
 
 **Bundle 加载共享**：`TryBeginBundleLoads` 为缺失 Bundle 调用 `AcquireBundleLoadState`；同一 Bundle 已有在途请求时直接加入。`PollBundleLoadState` 在 `request.isDone` 后把结果写回 `QuarkBundleWarpper.AssetBundle`，失败保留 `Error`。Unity 2019.4 没有同步等待 API：若异步请求还在途，旧同步 `LoadAsset` 对同一 Bundle 会返回 null 并回滚本次租约，等异步句柄完成后再同步加载即可；不会重复触发 `LoadFromFile`。
 
-**兼容性**：同步 `LoadAsset` / `LoadPrefab` / `LoadMainAndSubAssets` / `LoadAllAssets` / `UnloadAsset` 保留。异步加载 API 保留回调与场景进度 / 条件重载，但返回值由 `Coroutine` 改为句柄；不再保证“至少让出一帧”，已完成句柄（尤其是 AssetDatabase 模式）会在调用内同步完成并立即触发回调。旧 `QuarkLoadAwaiter` 已删除，统一使用句柄的 `await`。启动阶段的清单网络请求 `QuarkManifestRequester` 仍是内部协程，不属于资源加载接口。
+**兼容性**：同步 `LoadAsset` / `LoadPrefab` / `LoadMainAndSubAssets` / `LoadAllAssets` / `UnloadAsset` 保留。异步加载 API 保留回调与场景进度 / 条件重载，但返回值由 `Coroutine` 改为句柄；不再保证“至少让出一帧”，已完成句柄（尤其是 AssetDatabase 模式）会在调用内同步完成并立即触发回调。旧 `QuarkLoadAwaiter` 已删除，统一使用句柄的 `await`。启动阶段的清单读取由 `QuarkResources.Launch.cs` 内部协程完成（随包清单用 `UnityWebRequest`，已安装清单同步读取），不属于资源加载接口；原 `QuarkManifestRequester` 已删除。
 
 ### 4.5 加载性能优化与实测基线
 
@@ -159,12 +162,12 @@ Unity 2019.4.16 Editor、Windows、batchmode、系统缓存已热；CPU / IO 为
 
 ## 5. 统一启动器 `QuarkLauncher`
 
-`Runtime/Loading/QuarkLauncher.cs`。一个 `MonoBehaviour` 负责：
+`Runtime/Loading/QuarkLauncher.cs`。一个可选的 `MonoBehaviour` 适配层，内部复用 `QuarkResources` 启动入口：
 
-- `StreamingAssets`：`LaunchAssetBundleModeFromPath(streamingRoot, persistentRoot, streamingRoot, ...)`
-- `PersistentDataPath`：从 persistent 清单启动，Local 包仍可回退到 streaming 根
-- `RemoteUpdate`：创建 `QuarkUpdateManager`，检查 →（必要时）更新 → 安装本地清单 → `LaunchAssetBundleMode(manifest, persistentRoot, streamingRoot, ...)`
-- `AssetDatabase`：Editor 下使用 `QuarkDataset`
+- `StreamingAssets`：`LaunchAsync(options{Source=StreamingAssets})`
+- `PersistentDataPath`：`LaunchAsync(options{Source=PersistentDataPath})`，只读 persistent 清单，Local 包仍从 streaming 根读取
+- `RemoteUpdate`：创建 `QuarkUpdateManager`，检查 →（必要时）更新 → 安装本地清单 → `Launch(manifest, options)`；可配置完整下载参数
+- `AssetDatabase`：Editor 下 `LaunchEditorAsync(dataset)`
 
 失败处理：更新检查/下载失败时，`fallbackToStreamingOnUpdateFailure` 为 true 则记录 `LastUpdateError` 并用 streaming 清单启动；否则进入 `OnError` 最终失败。`OnReady` 在加载清单成功时触发；`IsReady` / `IsBusy` / `Error` 可用于状态判断。
 
@@ -201,6 +204,7 @@ Play Mode：`QuarkAssetPlayMode` 用 `EditorPrefs` 记录模式与远端覆盖�
 - 删除 V1 旧系统：GlobalConfig / BuildConfig / 旧构建 Profile / 旧 AssetBundleTab 等编辑器窗口；旧 V1 updater / downloader / manifest verifier / task / event args / OperationSystem 旧操作类型。
 - 删除 V2 后缀：类型与文件统一改名，例如 `QuarkV2UpdateManager` → `QuarkUpdateManager`、`QuarkV2UpdateSettings` → `QuarkUpdateSettings`、`QuarkAssetSettingsV2` → `QuarkAssetSettings`、`QuarkAssetWindowV2` → `QuarkAssetWindow`；命名空间 `Quark.V2` → `Quark`，`Quark.Editor.V2` → `Quark.Editor`。
 - 保留并清理：`QuarkResources` 的加载 API、`QuarkOperationHandle` 句柄与批量 API、Dataset、状态查询、清单 Compare / Merge 公共工具。
+- 启动接口统一为 `LaunchAsync` / `Launch(manifest)` / `LaunchEditorAsync`（仅编辑器）；删除 `LaunchAssetBundleMode*`、`LaunchAssetBundleModeFromPath`、`LaunchAssetDatabaseMode`、`SetAssetBundleModeManifest`、`SetAssetDatabaseModeDataset`、`QuarkManifestRequester` 以及 Loader 的合并清单启动分支（`DiffPersistentPath` 一并移除）。`QuarkResources.QuarkLoadMode` 改为只读，由启动入口维护。
 - 旧 V1 配置资产（GlobalConfig / BuildProfile）不再读取；旧文件夹扫描的条目需要迁移为 `QuarkAssetGroup` 中的显式条目。V2 的 Settings 资产与 Groups 资产因为脚本 GUID 保留，可继续加载。
 - 旧 V2 API 名称不再保留别名；升级时按类型表替换。
 
@@ -214,6 +218,7 @@ Play Mode：`QuarkAssetPlayMode` 用 `EditorPrefs` 记录模式与远端覆盖�
 - 下载器 Play Mode：6 个包共 3 MiB 通过本地 HTTP 下载，并发 3、进度单调且最终字节数一致，所有落盘文件通过大小 + MD5 校验；进度事件经全局限频后为 11 次（优化前同一用例 1025 次）。
 - 性能基线（Unity 2019.4.16 Editor，3 次平均，热缓存）：64 MiB MD5 553 → 379 ms；`VerifyFile` 507 → 379 ms；1500 Bundle 构建期清单处理 144 → 52 ms；单资源句柄创建分配约 960 → 448 B/次。
 - 合并阶段此前验证过统一启动器、RemoteUpdate 更新安装与回退等完整路径；本轮未重跑这些启动器 / 更新端到端场景，但单独验证了下载器与更新计划相关语义。
+- 启动接口重构后（Unity 2019.4.16 Editor Play Mode）：新启动测试全部通过——随包本地启动、并发启动保护与回调、已加载清单同步启动、非法 AES 密钥、加密清单与随后的空密钥重启、缺失的已安装清单报错、远端更新后从双根加载（Remote 包只存在于已安装根）、`Source=Auto` 优先已安装清单、更新失败回退随包与关闭回退报错；更新后的 AssetDatabase 测试与原有 PlayMode 加载回归测试继续通过；四个程序集及不带 `UNITY_EDITOR` 的 Runtime 编译均为 0 error。
 
 测试脚本不进入仓库（位于本机 `E:\AIAgentWork\DeepSeek\ops\_dshcache\20-projects\quarkasset\smoke\Assets\Smoke\Editor\`）。
 

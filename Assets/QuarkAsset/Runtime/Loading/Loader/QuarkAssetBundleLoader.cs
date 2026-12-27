@@ -44,10 +44,6 @@ namespace Quark.Loader
             SceneManager.sceneUnloaded += OnSceneUnloaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
-        public void SetMergedManifest(QuarkMergedManifest mergedManifest)
-        {
-            InitMergedManifest(mergedManifest);
-        }
         public void SetManifest(QuarkManifest manifest)
         {
             InitManifest(manifest);
@@ -833,50 +829,6 @@ namespace Quark.Loader
             //QuarkDataProxy.QuarkManifest = manifest;
             QuarkDataProxy.BuildVersion = manifest.BuildVersion;
             QuarkDataProxy.InternalBuildVersion = manifest.InternalBuildVersion;
-        }
-        void InitMergedManifest(QuarkMergedManifest mergedManifest)
-        {
-            bundleClosureCache.Clear();
-            var bundles = mergedManifest.MergedBundles;
-            foreach (var bundle in bundles)
-            {
-                var objects = bundle.QuarkBundleAsset.QuarkAssetBundle.ObjectList;
-                foreach (var obj in objects)
-                {
-                    var quarkObject = obj;
-                    QuarkObjectWapper wapper = new QuarkObjectWapper();
-                    wapper.QuarkObject = quarkObject;
-                    if (!objectLnkDict.TryGetValue(quarkObject.ObjectName, out var lnkList))
-                    {
-                        lnkList = new LinkedList<QuarkObject>();
-                        objectLnkDict.Add(quarkObject.ObjectName, lnkList);
-                    }
-                    lnkList.AddLast(obj);
-                    objectWarpperDict[obj.ObjectPath] = wapper;//AssetPath与QuarkObject映射地址。理论上地址不可能重复。
-                    if (!string.IsNullOrEmpty(quarkObject.Address))
-                        objectWarpperDict[quarkObject.Address] = wapper;//v2 的 Address 也作为寻址键
-                }
-                var bundleName = bundle.QuarkBundleAsset.QuarkAssetBundle.BundleName;
-                if (!bundleWarpperDict.ContainsKey(bundleName))
-                {
-                    QuarkBundleWarpper bundleWarpper = null;
-                    if (bundle.IsIncremental)
-                    {
-                        bundleWarpper = new QuarkBundleWarpper(bundle.QuarkBundleAsset.QuarkAssetBundle, QuarkDataProxy.DiffPersistentPath);
-                    }
-                    else
-                    {
-                        bundleWarpper = new QuarkBundleWarpper(bundle.QuarkBundleAsset.QuarkAssetBundle, QuarkDataProxy.PersistentPath);
-                    }
-                    bundleWarpperDict.Add(bundleName, bundleWarpper);
-                }
-                if (!nameBundleKeyDict.ContainsKey(bundle.QuarkBundleAsset.QuarkAssetBundle.BundleKey))
-                {
-                    nameBundleKeyDict.Add(bundle.QuarkBundleAsset.QuarkAssetBundle.BundleKey, bundleName);
-                }
-            }
-            QuarkDataProxy.BuildVersion = mergedManifest.BuildVersion;
-            QuarkDataProxy.InternalBuildVersion = mergedManifest.InternalBuildVersion;
         }
         void LoadAssetBundleWithDependencies(string assetBundleName)
         {
